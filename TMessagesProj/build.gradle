@@ -167,7 +167,6 @@ android {
             jniDebuggable false
             signingConfig signingConfigs.release
             minifyEnabled true
-            firebaseCrashlytics { mappingFileUploadEnabled false }
             shrinkResources true
             multiDexEnabled true
             zipAlignEnabled true
@@ -237,3 +236,10 @@ configurations.implementation {
 
 apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.google.firebase.crashlytics'
+
+// SintroGram: the Firebase project is a stub, there is nowhere to upload mappings to
+tasks.configureEach { task ->
+    if (task.name.startsWith('uploadCrashlyticsMappingFile')) {
+        task.enabled = false
+    }
+}
