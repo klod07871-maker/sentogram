@@ -9066,6 +9066,10 @@ public class Theme {
     }
 
     public static int getColor(int key, boolean[] isDefault, boolean ignoreAnimation) {
+        Integer sintroColor = com.sintrogram.messenger.SintroUI.color(key);
+        if (sintroColor != null) {
+            return sintroColor;
+        }
         if (!ignoreAnimation && animatingColors != null) {
             int index = animatingColors.indexOfKey(key);
             if (index >= 0) {

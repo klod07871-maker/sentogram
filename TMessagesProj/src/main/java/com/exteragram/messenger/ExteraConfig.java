@@ -264,6 +264,7 @@ public class ExteraConfig {
             useGoogleAnalytics = preferences.getBoolean("useGoogleAnalytics", BuildVars.isBetaApp());
 
             configLoaded = true;
+            com.sintrogram.messenger.SintroUI.ensureDefaults();
         }
     }
 

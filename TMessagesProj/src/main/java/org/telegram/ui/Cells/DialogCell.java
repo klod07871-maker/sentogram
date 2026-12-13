@@ -3037,6 +3037,10 @@ public class DialogCell extends BaseCell {
             canvas.clipRect(0, topClip * clipProgress, getMeasuredWidth(), getMeasuredHeight() - (int) (bottomClip * clipProgress));
         }
 
+        if (translationX == 0 && cornerProgress == 0.0f && !drawingForBlur) {
+            com.sintrogram.messenger.SintroUI.drawChatCard(canvas, getMeasuredWidth(), getMeasuredHeight());
+        }
+
         int backgroundColor = 0;
         if (translationX != 0 || cornerProgress != 0.0f) {
             canvas.save();

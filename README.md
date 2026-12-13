@@ -4,6 +4,7 @@
 (через [NotSoAndroidAyuGram](https://github.com/apofeoziy/NotSoAndroidAyuGram), где восстановлены скрытые файлы) и exteraGram.
 
 ## Что умеет
+- три режима интерфейса: старый, Telegram и свой SintroGram (настройки SintroGram → Режим интерфейса)
 - режим призрака, история удалённых и изменённых сообщений (из AyuGram)
 - команды перед отправкой: `.ru` `.en` `.mock` `.rev` `.clap` `.shrug` `.table`
 - своя иконка и экран «О приложении» (Настройки SintroGram → логотип)

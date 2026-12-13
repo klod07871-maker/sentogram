@@ -34,6 +34,10 @@ public class AyuGramPreferencesActivity extends BasePreferencesActivity implemen
 
     private static final int TOGGLE_BUTTON_VIEW = 1000;
 
+    private int uiHeaderRow;
+    private int uiModeRow;
+    private int uiDividerRow;
+
     private int ghostEssentialsHeaderRow;
     private int ghostModeToggleRow;
     private int sendReadPacketsRow;
@@ -80,6 +84,10 @@ public class AyuGramPreferencesActivity extends BasePreferencesActivity implemen
     @Override
     protected void updateRowsId() {
         super.updateRowsId();
+
+        uiHeaderRow = newRow();
+        uiModeRow = newRow();
+        uiDividerRow = newRow();
 
         ghostEssentialsHeaderRow = newRow();
         ghostModeToggleRow = newRow();
@@ -195,7 +203,16 @@ if (false) // no ayusync
 
     @Override
     protected void onItemClick(View view, int position, float x, float y) {
-        if (position == ghostModeToggleRow) {
+        if (position == uiModeRow) {
+            var builder = new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity());
+            builder.setTitle("Режим интерфейса (приложение перезапустится)");
+            builder.setItems(com.sintrogram.messenger.SintroUI.NAMES, (dialog, which) -> {
+                if (which != com.sintrogram.messenger.SintroUI.getMode()) {
+                    com.sintrogram.messenger.SintroUI.switchTo(which);
+                }
+            });
+            showDialog(builder.create());
+        } else if (position == ghostModeToggleRow) {
             ghostModeMenuExpanded ^= true;
             updateRowsId();
             listAdapter.notifyItemChanged(ghostModeToggleRow, payload);
@@ -367,7 +384,9 @@ if (false) // no ayusync
                 case 2:
                     TextCell textCell = (TextCell) holder.itemView;
                     textCell.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
-                    if (position == messageSavingBtnRow) {
+                    if (position == uiModeRow) {
+                        textCell.setTextAndValue("Режим интерфейса", com.sintrogram.messenger.SintroUI.NAMES[com.sintrogram.messenger.SintroUI.getMode()].toString().replace("Интерфейс ", ""), false);
+                    } else if (position == messageSavingBtnRow) {
                         textCell.setText(LocaleController.getString(R.string.MessageSavingBtn), false);
                     } else if (position == deletedMarkTextRow) {
                         textCell.setTextAndValue(LocaleController.getString(R.string.DeletedMarkText), AyuConfig.getDeletedMark(), true);
@@ -390,7 +409,9 @@ if (false) // no ayusync
                     break;
                 case 3:
                     HeaderCell headerCell = (HeaderCell) holder.itemView;
-                    if (position == ghostEssentialsHeaderRow) {
+                    if (position == uiHeaderRow) {
+                        headerCell.setText("SintroGram");
+                    } else if (position == ghostEssentialsHeaderRow) {
                         headerCell.setText(LocaleController.getString(R.string.GhostEssentialsHeader));
                     } else if (position == spyHeaderRow) {
                         headerCell.setText(LocaleController.getString(R.string.SpyEssentialsHeader));
@@ -480,7 +501,8 @@ if (false) // no ayusync
         @Override
         public int getItemViewType(int position) {
             if (
-                    position == ghostDividerRow ||
+                    position == uiDividerRow ||
+                            position == ghostDividerRow ||
                             position == spyDivider1Row ||
                             position == spyDivider2Row ||
                             position == qolDividerRow ||
@@ -490,7 +512,8 @@ if (false) // no ayusync
             ) {
                 return 1;
             } else if (
-                    position == messageSavingBtnRow ||
+                    position == uiModeRow ||
+                            position == messageSavingBtnRow ||
                             position == deletedMarkTextRow ||
                             position == editedMarkTextRow ||
                             (false && position == ayuSyncStatusBtnRow) || // no ayusync
@@ -499,7 +522,8 @@ if (false) // no ayusync
             ) {
                 return 2;
             } else if (
-                    position == ghostEssentialsHeaderRow ||
+                    position == uiHeaderRow ||
+                            position == ghostEssentialsHeaderRow ||
                             position == spyHeaderRow ||
                             position == qolHeaderRow ||
                             position == customizationHeaderRow ||
