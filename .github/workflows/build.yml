@@ -77,6 +77,8 @@ jobs:
         working-directory: up
         env:
           BUILD_PYTHON: python3.11
+          # the plugin analyzer download hits GitHub's anonymous rate limit without it
+          GH_TOKEN: ${{ github.token }}
         run: |
           chmod +x gradlew
           ./gradlew :TMessagesProj:assembleFull${{ matrix.flavor }}Release --stacktrace
