@@ -1,26 +1,14 @@
 # SintroGram
 
-Неофициальный клиент Telegram для Android на базе [AyuGram](https://github.com/AyuGram/AyuGram4A)
-(через [NotSoAndroidAyuGram](https://github.com/apofeoziy/NotSoAndroidAyuGram), где восстановлены скрытые файлы) и exteraGram.
+Неофициальный клиент Telegram 13.2.2 для Android. Автор: [@dexuvu](https://t.me/dexuvu).
+Основан на [exteraGram](https://github.com/exteraSquad/exteraGram), лицензия GPL-3.0 с его дополнительными условиями.
 
-## Что умеет
-- три режима интерфейса: старый, Telegram и свой SintroGram (настройки SintroGram → Режим интерфейса)
-- режим призрака, история удалённых и изменённых сообщений (из AyuGram)
-- команды перед отправкой: `.ru` `.en` `.mock` `.rev` `.clap` `.shrug` `.table`
-- своя иконка и экран «О приложении» (Настройки SintroGram → логотип)
+Здесь лежат только наши изменения: `patch.py` и `overlay/`. Сборка (GitHub Actions) берёт
+закреплённую версию exteraGram, накладывает их и публикует APK в Releases.
 
-## Сборка
-GitHub Actions → **Build APK**. APK появятся в Releases:
-`armeabi-v7a` для 32-битных телефонов, `arm64-v8a` для 64-битных.
+- плагины `.plugin`, как в exteraGram
+- режим призрака, команды в сообщениях, фирменный стиль
+- галочка SintroGram: список в `verified.json`, меняется из админ-панели с GitHub-токеном автора
 
-Чтобы работал вход в аккаунт, нужны свои ключи с https://my.telegram.org.
-Добавь секреты репозитория `TG_API_ID` и `TG_API_HASH` и перезапусти сборку.
-
-Push-уведомления через Firebase не подключены (в `google-services.json` заглушка).
-Включи в настройках службу push или подставь свой файл Firebase.
-
-Ключ подписи `TMessagesProj/config/extera.jks` лежит в репозитории открыто: это удобно для личных сборок,
-но не подходит для публичного распространения.
-
-## Лицензия
-GPL-2.0, как у оригинала.
+Ключи Telegram API: секреты `TG_API_ID`, `TG_API_HASH`.
+Старая версия на AyuGram 9.6.6: ветка `v9-ayugram`.

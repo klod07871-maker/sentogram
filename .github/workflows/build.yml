@@ -2,7 +2,7 @@ name: Build APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md']
+    paths-ignore: ['**.md', 'verified.json']
   workflow_dispatch:
 
 permissions:
@@ -12,31 +12,49 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  UPSTREAM_COMMIT: b4d852f48f2734a0bee1a74a0939be621612262a
+
 jobs:
   build:
-    runs-on: ubuntu-22.04
-    timeout-minutes: 350
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - flavor: Armv7
-          - flavor: Arm64
+        flavor: [Armv7, Arm64]
     steps:
       - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-          cache: gradle
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Get exteraGram sources
+        run: |
+          git init -q up && cd up
+          git remote add origin https://github.com/exteraSquad/exteraGram.git
+          git fetch -q --depth 1 origin "$UPSTREAM_COMMIT"
+          git checkout -q FETCH_HEAD
+          git submodule update --init --recursive --depth 1 --jobs 4
+
+      - name: Turn it into SintroGram
+        run: python3 patch.py up
 
       - name: Install SDK, NDK, CMake
         run: |
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDK" --licenses > /dev/null || true
-          "$SDK" "platforms;android-33" "build-tools;33.0.1" "ndk;21.4.7075529" "cmake;3.10.2.4988404" > /dev/null
-          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build > /dev/null
+          "$SDK" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;4.1.2" > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build nasm yasm gperf > /dev/null
 
       - name: Write API_KEYS
         env:
@@ -44,7 +62,7 @@ jobs:
           TG_API_HASH: ${{ secrets.TG_API_HASH }}
         run: |
           if [ -z "$TG_API_ID" ] || [ -z "$TG_API_HASH" ]; then
-            echo "::warning::TG_API_ID / TG_API_HASH not set: the APK builds but login will not work"
+            echo "::warning::TG_API_ID / TG_API_HASH not set: login will not work"
           fi
           {
             echo "APP_ID = ${TG_API_ID:-0}"
@@ -53,23 +71,26 @@ jobs:
             echo "SIGNING_KEY_ALIAS = sintrogram"
             echo "SIGNING_KEY_PASSWORD = sintrogram"
             echo "SIGNING_KEY_STORE_PASSWORD = sintrogram"
-          } > API_KEYS
+          } > up/API_KEYS
 
       - name: Build
+        working-directory: up
+        env:
+          BUILD_PYTHON: python3.11
         run: |
           chmod +x gradlew
-          ./gradlew assemble${{ matrix.flavor }}Release --stacktrace
+          ./gradlew :TMessagesProj:assembleFull${{ matrix.flavor }}Release --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
           name: SintroGram-${{ matrix.flavor }}
-          path: TMessagesProj/build/outputs/apk/**/*.apk
+          path: up/TMessagesProj/build/outputs/apk/**/*.apk
           if-no-files-found: error
 
       - name: Publish to Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="build-${{ github.run_number }}"
-          gh release create "$TAG" --title "SintroGram $TAG" --notes "Armv7 = 32-bit, Arm64 = 64-bit" || true
-          gh release upload "$TAG" TMessagesProj/build/outputs/apk/*/release/*.apk --clobber
+          TAG="v13-${{ github.run_number }}"
+          gh release create "$TAG" --title "SintroGram 13.2.2 ($TAG)" --notes "armeabi-v7a = 32-bit, arm64-v8a = 64-bit" || true
+          find up/TMessagesProj/build/outputs/apk -name '*.apk' -exec gh release upload "$TAG" {} --clobber \;
