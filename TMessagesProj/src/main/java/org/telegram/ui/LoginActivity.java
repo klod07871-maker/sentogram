@@ -3004,8 +3004,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                             needShowAlert(LocaleController.getString(R.string.RestorePasswordNoEmailTitle), LocaleController.getString("CodeExpired", R.string.CodeExpired));
                         } else if (error.text.startsWith("FLOOD_WAIT")) {
                             needShowAlert(LocaleController.getString(R.string.RestorePasswordNoEmailTitle), LocaleController.getString("FloodWait", R.string.FloodWait));
-                        } else if (error.code != -1000) {
-                            AlertsCreator.processError(currentAccount, error, LoginActivity.this, req, phoneInputData.phoneNumber);
+                        } else {
+                            // SintroGram: never fail silently on login, show what the server said
+                            needShowAlert("Ошибка входа", error.code + " " + error.text + "\nSintroGram api_id: " + BuildVars.APP_ID);
                         }
                     }
                 }
