@@ -174,4 +174,23 @@ for f in glob.glob(res + 'mipmap*/ic_launcher_foreground.*'):
     os.remove(f)
 shutil.copy(res + 'drawable/sintro_icon_fg.xml', res + 'mipmap-anydpi/ic_launcher_foreground.xml')
 shutil.copy(res + 'drawable/sintro_icon_fg.xml', P + 'src/main/res/drawable/ic_monochrome.xml')
+# Neon interface
+theme = TG + 'ui/ActionBar/Theme.java'
+after(theme, r'public static int getColor\(int key, boolean\[\] isDefault, boolean ignoreAnimation\) \{',
+      '\n        Integer neon = com.sintrogram.messenger.SintroStyle.color(key);\n        if (neon != null) {\n            return neon;\n        }')
+after(theme, r'public static Drawable getCachedWallpaperNonBlocking\(\) \{',
+      '\n        Drawable neon = com.sintrogram.messenger.SintroStyle.wallpaper();\n        if (neon != null) {\n            return neon;\n        }')
+sub(TG + 'ui/Cells/DialogCell.java', """        if (!visibleOnScreen) {
+            return;
+        }
+
+        boolean needInvalidate = false;
+""", """        if (!visibleOnScreen) {
+            return;
+        }
+        com.sintrogram.messenger.SintroStyle.drawCard(canvas, this, unreadCount > 0);
+
+        boolean needInvalidate = false;
+""")
+after(launch, r'protected void onCreate\(Bundle savedInstanceState\) \{', '\n        com.sintrogram.messenger.SintroStyle.firstStart();')
 print('patched')

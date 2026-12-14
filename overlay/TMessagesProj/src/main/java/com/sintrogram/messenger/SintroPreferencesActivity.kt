@@ -24,6 +24,8 @@ class SintroPreferencesActivity : BasePreferencesActivity() {
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         items.add(UItem.asHeader("Оформление"))
+        items.add(check(15, "Интерфейс Neon", SintroConfig.NEON))
+        items.add(UItem.asShadow("Тёмный технологичный дизайн: чаты карточками, свой фон, неоновые акценты. Выключишь — вернётся обычный Telegram. После переключения перезапусти приложение."))
         items.add(check(1, "Фирменный стиль SintroGram", SintroConfig.DESIGN))
         items.add(UItem.asShadow("Фиолетовые акценты поверх любой темы. Полностью применится после перезапуска."))
 
@@ -56,6 +58,11 @@ class SintroPreferencesActivity : BasePreferencesActivity() {
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
+        if (item.id == 15) {
+            SintroStyle.apply(!SintroConfig.get(SintroConfig.NEON))
+            listView.adapter?.update(true)
+            return
+        }
         val key = when (item.id) {
             1 -> SintroConfig.DESIGN
             2 -> SintroConfig.GHOST_TYPING
