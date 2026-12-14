@@ -66,7 +66,7 @@ public class SintroDeleted {
                 if (text == null || text.isEmpty()) {
                     continue;
                 }
-                long sender = message.from_id != null ? MessagesController.getPeerId(message.from_id) : did;
+                long sender = message.from_id != null ? DialogObject.getPeerDialogId(message.from_id) : did;
                 JSONObject entry = new JSONObject();
                 entry.put("chat", name(account, did));
                 entry.put("from", sender == did ? "" : name(account, sender));
