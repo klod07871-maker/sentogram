@@ -1,40 +1,58 @@
 package com.sintrogram.messenger;
 
+import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.Shader;
+import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
-/** The SintroGram verification mark: a violet shield with an "S" and a gold spark. */
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.ActionBar.BottomSheet;
+import org.telegram.ui.ActionBar.Theme;
+
+/** The SintroGram verification mark: a violet scalloped seal with a white check. */
 public final class SintroBadge {
     public static final long ID = -7777000001L;
 
     private static final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private static final Paint spark = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private static final Path shield = new Path();
-    private static final Path letter = new Path();
+    private static final Path seal = new Path();
+    private static final Path check = new Path();
 
     static {
-        shield.moveTo(12, 1);
-        shield.lineTo(22, 5);
-        shield.lineTo(22, 12);
-        shield.cubicTo(22, 18, 17.5f, 21.5f, 12, 23.5f);
-        shield.cubicTo(6.5f, 21.5f, 2, 18, 2, 12);
-        shield.lineTo(2, 5);
-        shield.close();
-        fill.setShader(new LinearGradient(2, 1, 22, 23, 0xff9b7bff, 0xff4a35d9, Shader.TileMode.CLAMP));
-        letter.moveTo(15.2f, 8.2f);
-        letter.cubicTo(14, 6.4f, 8.8f, 6.4f, 8.8f, 9.4f);
-        letter.cubicTo(8.8f, 12.2f, 15.4f, 11.6f, 15.4f, 14.8f);
-        letter.cubicTo(15.4f, 17.9f, 9.8f, 17.9f, 8.6f, 15.8f);
+        // ten rounded scallops around the center of a 24x24 box
+        int lobes = 10;
+        double step = Math.PI * 2 / lobes;
+        for (int i = 0; i <= lobes; i++) {
+            double angle = i * step - Math.PI / 2;
+            float x = (float) (12 + 10 * Math.cos(angle));
+            float y = (float) (12 + 10 * Math.sin(angle));
+            if (i == 0) {
+                seal.moveTo(x, y);
+            } else {
+                double middle = angle - step / 2;
+                seal.quadTo((float) (12 + 12.6 * Math.cos(middle)), (float) (12 + 12.6 * Math.sin(middle)), x, y);
+            }
+        }
+        seal.close();
+        fill.setShader(new LinearGradient(2, 2, 22, 22, 0xff9b6bff, 0xff5b3df0, Shader.TileMode.CLAMP));
+        check.moveTo(7.2f, 12.3f);
+        check.lineTo(10.6f, 15.6f);
+        check.lineTo(17f, 8.9f);
         stroke.setStyle(Paint.Style.STROKE);
         stroke.setStrokeWidth(2.4f);
         stroke.setStrokeCap(Paint.Cap.ROUND);
+        stroke.setStrokeJoin(Paint.Join.ROUND);
         stroke.setColor(0xffffffff);
-        spark.setColor(0xffffd45e);
     }
 
     private SintroBadge() {
@@ -51,10 +69,67 @@ public final class SintroBadge {
         int a = (int) (255 * alpha);
         fill.setAlpha(a);
         stroke.setAlpha(a);
-        spark.setAlpha(a);
-        canvas.drawPath(shield, fill);
-        canvas.drawPath(letter, stroke);
-        canvas.drawCircle(18, 6.5f, 1.5f, spark);
+        canvas.drawPath(seal, fill);
+        canvas.drawPath(check, stroke);
         canvas.restore();
+    }
+
+    /** The card shown when the badge is tapped. */
+    public static void showSheet(BaseFragment fragment, String name, Theme.ResourcesProvider resourcesProvider) {
+        Context context = fragment.getParentActivity();
+        if (context == null) {
+            return;
+        }
+        LinearLayout layout = new LinearLayout(context);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setGravity(Gravity.CENTER_HORIZONTAL);
+        layout.setPadding(AndroidUtilities.dp(24), AndroidUtilities.dp(24), AndroidUtilities.dp(24), AndroidUtilities.dp(16));
+
+        View icon = new View(context) {
+            @Override
+            protected void onDraw(Canvas canvas) {
+                SintroBadge.draw(canvas, new Rect(0, 0, getWidth(), getHeight()), 1f);
+            }
+        };
+        layout.addView(icon, new LinearLayout.LayoutParams(AndroidUtilities.dp(88), AndroidUtilities.dp(88)));
+
+        TextView title = text(context, name + " поддерживает SintroGram", 20, Theme.getColor(Theme.key_dialogTextBlack, resourcesProvider));
+        title.setTypeface(AndroidUtilities.bold());
+        layout.addView(title, row(16));
+
+        layout.addView(text(context, "Галочка SintroGram: этот аккаунт отмечен автором клиента @dexuvu за поддержку проекта.\n\n"
+                + "Видна только в SintroGram. Это не верификация Telegram.", 15,
+                Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourcesProvider)), row(10));
+
+        TextView button = text(context, "Понятно", 15, 0xffffffff);
+        button.setTypeface(AndroidUtilities.bold());
+        button.setGravity(Gravity.CENTER);
+        GradientDrawable background = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xff9b6bff, 0xff5b3df0});
+        background.setCornerRadius(AndroidUtilities.dp(14));
+        button.setBackground(background);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, AndroidUtilities.dp(48));
+        params.topMargin = AndroidUtilities.dp(22);
+        layout.addView(button, params);
+
+        BottomSheet.Builder builder = new BottomSheet.Builder(context, false, resourcesProvider);
+        builder.setCustomView(layout);
+        BottomSheet sheet = builder.create();
+        button.setOnClickListener(v -> sheet.dismiss());
+        fragment.showDialog(sheet);
+    }
+
+    private static TextView text(Context context, String value, int size, int color) {
+        TextView view = new TextView(context);
+        view.setText(value);
+        view.setTextSize(TypedValue.COMPLEX_UNIT_DIP, size);
+        view.setTextColor(color);
+        view.setGravity(Gravity.CENTER_HORIZONTAL);
+        return view;
+    }
+
+    private static LinearLayout.LayoutParams row(int top) {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.topMargin = AndroidUtilities.dp(top);
+        return params;
     }
 }

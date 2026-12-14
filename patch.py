@@ -115,15 +115,15 @@ sub(badges, '            if (!isUser && isTrusted(id)) {', '''            if (co
                 return BadgeDTO(com.sintrogram.messenger.SintroBadge.ID, null)
             }
             if (!isUser && isTrusted(id)) {''')
-# our badge has no sticker behind it, so tapping it shows a plain note
+# tapping our badge opens our own card
 after(badges, r'fun openProfileBadge\([^)]*\) \{\s*user \?: return', '''
         if (getBadge(user)?.documentId == com.sintrogram.messenger.SintroBadge.ID) {
-            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.info, "Проверенный аккаунт SintroGram").show()
+            com.sintrogram.messenger.SintroBadge.showSheet(fragment, UserObject.getUserName(user), resourcesProvider)
             return
         }''')
 after(badges, r'val badge = getBadge\(chat\) \?: return(?=\s*showBadgeBulletin\(fragment, badge, chat)', '''
         if (badge.documentId == com.sintrogram.messenger.SintroBadge.ID) {
-            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.info, "Проверено в SintroGram").show()
+            com.sintrogram.messenger.SintroBadge.showSheet(fragment, chat.title, resourcesProvider)
             return
         }''')
 
