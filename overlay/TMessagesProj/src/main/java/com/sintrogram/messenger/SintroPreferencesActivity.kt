@@ -34,6 +34,12 @@ class SintroPreferencesActivity : BasePreferencesActivity() {
         items.add(check(5, "Смотреть истории незаметно", SintroConfig.GHOST_STORIES))
         items.add(UItem.asShadow())
 
+        items.add(UItem.asHeader("Удалённые сообщения"))
+        items.add(check(12, "Сохранять удалённые", SintroConfig.DELETED))
+        items.add(UItem.asButton(13, "Журнал удалённых"))
+        items.add(UItem.asButton(14, "Очистить журнал"))
+        items.add(UItem.asShadow("Хранится только на этом телефоне. Секретные чаты и самоуничтожающиеся сообщения не сохраняются."))
+
         items.add(UItem.asHeader("Инструменты"))
         items.add(check(6, "Команды в сообщениях", SintroConfig.COMMANDS))
         items.add(UItem.asButton(7, "Список команд"))
@@ -57,6 +63,7 @@ class SintroPreferencesActivity : BasePreferencesActivity() {
             4 -> SintroConfig.GHOST_OFFLINE
             5 -> SintroConfig.GHOST_STORIES
             6 -> SintroConfig.COMMANDS
+            12 -> SintroConfig.DELETED
             else -> null
         }
         if (key != null) {
@@ -66,6 +73,11 @@ class SintroPreferencesActivity : BasePreferencesActivity() {
             return
         }
         when (item.id) {
+            13 -> message("Удалённые", SintroDeleted.text())
+            14 -> {
+                SintroDeleted.clear()
+                message("SintroGram", "Журнал очищен")
+            }
             7 -> message("Команды", SintroTools.HELP)
             8 -> messagesController.openByUserName(AUTHOR, this, 1)
             9 -> Browser.openUrl(parentActivity, SOURCE)
@@ -87,7 +99,7 @@ class SintroPreferencesActivity : BasePreferencesActivity() {
         builder.setTitle("SintroGram")
         builder.setMessage(
             "Неофициальный клиент Telegram.\n\nАвтор клиента: @$AUTHOR\n\n" +
-                "Основан на exteraGram (github.com/exteraSquad/exteraGram) и официальном Telegram для Android.\n\n" +
+                "Сделан на основе exteraGram:\nhttps://github.com/exteraSquad/exteraGram\nи официального Telegram для Android.\n\n" +
                 "Лицензия GPL-3.0. Код: github.com/klod07871-maker/sentogram"
         )
         builder.setPositiveButton("OK", null)

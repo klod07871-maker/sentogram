@@ -14,7 +14,7 @@ def sub(path, old, new, count=1):
     s = open(path, encoding='utf-8').read()
     if old not in s:
         sys.exit(f'patch failed: {path}: {old!r} not found')
-    open(path, 'w', encoding='utf-8').write(s.replace(old, new, count))
+    open(path, 'w', encoding='utf-8').write(s.replace(old, new, count))  # count=-1: all
 
 
 def after(path, pattern, addition):
@@ -143,4 +143,35 @@ sub(prefs, '            PreferenceItem.GENERAL_CATEGORY -> presentFragment',
     '            PreferenceItem.SINTRO -> presentFragment(com.sintrogram.messenger.SintroPreferencesActivity())\n            PreferenceItem.GENERAL_CATEGORY -> presentFragment')
 sub(prefs, 'PreferenceItem.HEADER_CELL -> if (!BuildVars.PM_BUILD) (parentActivity as? LaunchActivity)?.checkAppUpdate(true)',
     'PreferenceItem.HEADER_CELL -> presentFragment(com.sintrogram.messenger.SintroPreferencesActivity())')
+# journal of messages deleted by others
+after(TG + 'messenger/MessagesController.java', r'ArrayList<Integer> arrayList = deletedMessages\.valueAt\(a\);\s*getMessagesStorage\(\)\.getStorageQueue\(\)\.postRunnable\(\(\) -> \{',
+      '\n                    com.sintrogram.messenger.SintroDeleted.capture(currentAccount, key, arrayList);')
+
+# the app is SintroGram everywhere; the required exteraGram notice lives in "О приложении"
+KEEP = ('Developer', 'DeveloperCompact', 'Supporter', 'exteraAppName')
+for f in glob.glob(P + 'src/main/res/values*/extera.xml'):
+    s = open(f, encoding='utf-8').read()
+    s = re.sub(r'(<string name="(\w+)"[^>]*>)(.*?)(</string>)',
+               lambda m: m[0] if m[2] in KEEP else m[1] + m[3].replace('exteraGram', 'SintroGram') + m[4], s, flags=re.S)
+    open(f, 'w', encoding='utf-8').write(s)
+sub(TG + 'messenger/LocaleController.java', 'replaceAll("Telegram", "exteraGram")', 'replaceAll("Telegram", "SintroGram")')
+sub(EX + 'utils/text/LocaleUtils.java', 'return "exteraGram";', 'return "SintroGram";')
+# media folders
+for name in ('messenger/ImageLoader', 'messenger/SharedConfig', 'messenger/AndroidUtilities', 'messenger/FilesMigrationService', 'ui/Components/ChatAttachAlertDocumentLayout'):
+    f = TG + name + '.java'
+    sub(f, '"exteraGram', '"SintroGram', -1)
+sub(EX + 'ExteraConfig.kt', 'StringPref("exteraGram")', 'StringPref("SintroGram")')
+sub(EX + 'preferences/appearance/components/AvatarCornersPreviewCell.java', 'EXTERAGRAM_USERNAME = "exteraGram"', 'EXTERAGRAM_USERNAME = "telegram"')
+sub(EX + 'preferences/appearance/components/AvatarCornersPreviewCell.java', 'EXTERAGRAM_ID = 1571726392;', 'EXTERAGRAM_ID = 0;')
+# their badges and donations are not ours to show
+sub(badges, 'val apiBadge = apiBadgeSource.getBadge(id, isUser)', 'val apiBadge: BadgeDTO? = null')
+other = EX + 'preferences/OtherPreferencesActivity.kt'
+sub(other, 'donates = getDonates()', 'donates = emptyList()')
+sub(other, 'if (donates.isNotEmpty() || BadgesController.isSupporter(userConfig.clientUserId)) {', 'if (donates.isNotEmpty()) {')
+# only our own launcher icon
+sub(EX + 'appicons/AppIconController.java', 'Arrays.asList(GeneratedAppIcons.create())', 'Arrays.asList(GeneratedAppIcons.create()).subList(0, 1)')
+for f in glob.glob(res + 'mipmap*/ic_launcher_foreground.*'):
+    os.remove(f)
+shutil.copy(res + 'drawable/sintro_icon_fg.xml', res + 'mipmap-anydpi/ic_launcher_foreground.xml')
+shutil.copy(res + 'drawable/sintro_icon_fg.xml', P + 'src/main/res/drawable/ic_monochrome.xml')
 print('patched')
