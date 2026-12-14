@@ -174,23 +174,11 @@ for f in glob.glob(res + 'mipmap*/ic_launcher_foreground.*'):
     os.remove(f)
 shutil.copy(res + 'drawable/sintro_icon_fg.xml', res + 'mipmap-anydpi/ic_launcher_foreground.xml')
 shutil.copy(res + 'drawable/sintro_icon_fg.xml', P + 'src/main/res/drawable/ic_monochrome.xml')
-# Neon interface
-theme = TG + 'ui/ActionBar/Theme.java'
-after(theme, r'public static int getColor\(int key, boolean\[\] isDefault, boolean ignoreAnimation\) \{',
-      '\n        Integer neon = com.sintrogram.messenger.SintroStyle.color(key);\n        if (neon != null) {\n            return neon;\n        }')
-after(theme, r'public static Drawable getCachedWallpaperNonBlocking\(\) \{',
-      '\n        Drawable neon = com.sintrogram.messenger.SintroStyle.wallpaper();\n        if (neon != null) {\n            return neon;\n        }')
-sub(TG + 'ui/Cells/DialogCell.java', """        if (!visibleOnScreen) {
-            return;
-        }
-
-        boolean needInvalidate = false;
-""", """        if (!visibleOnScreen) {
-            return;
-        }
-        com.sintrogram.messenger.SintroStyle.drawCard(canvas, this, unreadCount > 0);
-
-        boolean needInvalidate = false;
-""")
-after(launch, r'protected void onCreate\(Bundle savedInstanceState\) \{', '\n        com.sintrogram.messenger.SintroStyle.firstStart();')
+# iOS interface
+after(TG + 'ui/ActionBar/Theme.java', r'public static int getColor\(int key, boolean\[\] isDefault, boolean ignoreAnimation\) \{',
+      '\n        Integer ios = com.sintrogram.messenger.SintroIos.color(key);\n        if (ios != null) {\n            return ios;\n        }')
+after(TG + 'ui/Components/Switch.java', r'protected void onDraw\(Canvas canvas\) \{\s*if \(getVisibility\(\) != VISIBLE\) \{\s*return;\s*\}',
+      '\n        if (com.sintrogram.messenger.SintroIos.drawSwitch(canvas, this, progress)) {\n            return;\n        }')
+after(TG + 'ui/ActionBar/ActionBar.java', r'public void setBackButtonImage\(int resource\) \{',
+      '\n        if (resource == org.telegram.messenger.R.drawable.ic_ab_back && com.sintrogram.messenger.SintroIos.active()) {\n            resource = org.telegram.messenger.R.drawable.sintro_ios_back;\n        }')
 print('patched')
