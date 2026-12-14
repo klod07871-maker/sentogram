@@ -148,7 +148,7 @@ after(TG + 'messenger/MessagesController.java', r'ArrayList<Integer> arrayList =
       '\n                    com.sintrogram.messenger.SintroDeleted.capture(currentAccount, key, arrayList);')
 
 # the app is SintroGram everywhere; the required exteraGram notice lives in "О приложении"
-KEEP = ('Developer', 'DeveloperCompact', 'Supporter', 'exteraAppName')
+KEEP = ('Developer', 'DeveloperCompact', 'Supporter')  # about their own team, never shown: their badges are off
 for f in glob.glob(P + 'src/main/res/values*/extera.xml'):
     s = open(f, encoding='utf-8').read()
     s = re.sub(r'(<string name="(\w+)"[^>]*>)(.*?)(</string>)',
