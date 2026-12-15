@@ -50,6 +50,11 @@ public final class SintroColors {
         return index < 0 ? null : palette.valueAt(index);
     }
 
+    /** Strength of the selected-tab pill: bolder than stock when our design is on. */
+    public static float tabAlpha(float stock) {
+        return color(Theme.key_chats_actionBackground) != null ? 0.26f : stock;
+    }
+
     /** Rounder bubbles and avatars, once. */
     public static void shape() {
         if (SintroConfig.prefs() == null || SintroConfig.get("shapeApplied")) {
@@ -90,6 +95,7 @@ public final class SintroColors {
                 Theme.key_windowBackgroundWhiteLinkText, Theme.key_dialogTextBlue2, Theme.key_actionBarTabLine,
                 Theme.key_actionBarTabActiveText, Theme.key_glass_tabSelected, Theme.key_glass_tabSelectedText,
                 Theme.key_chat_inReplyLine, Theme.key_chat_inReplyNameText, Theme.key_chats_actionMessage);
+        put(m, violet, Theme.key_glass_defaultIcon, Theme.key_glass_targetMainTabs);
         put(m, 0xff5a3de0, Theme.key_chats_actionPressedBackground);
         put(m, 0xffffffff, Theme.key_chats_unreadCounterText, Theme.key_chats_actionIcon);
         put(m, night ? 0xff23254a : 0xffe7e3fa, Theme.key_divider);

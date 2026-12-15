@@ -189,4 +189,7 @@ sub(TG + 'messenger/MessagesController.java', """        if (editingMessages != 
             for (int b = 0, size = editingMessages.size(); b < size; b++) {
                 TLRPC.TL_messages_messages messagesRes""")
 after(launch, r'protected void onCreate\(Bundle savedInstanceState\) \{', '\n        com.sintrogram.messenger.SintroColors.shape();')
+# bolder selected-tab pill in the bottom bar
+sub(TG + 'ui/Components/glass/GlassTabView.java', 'Theme.multAlpha(colorSelected, 0.09f * alpha)', 'Theme.multAlpha(colorSelected, com.sintrogram.messenger.SintroColors.tabAlpha(0.09f) * alpha)')
+sub(TG + 'ui/MainTabsLayout.java', 'Theme.multAlpha(Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider), 0.09f)', 'Theme.multAlpha(Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider), com.sintrogram.messenger.SintroColors.tabAlpha(0.09f))')
 print('patched')
