@@ -2,7 +2,7 @@ package com.sintrogram.messenger;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.util.LongSparseArray;
+import androidx.collection.LongSparseArray;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
