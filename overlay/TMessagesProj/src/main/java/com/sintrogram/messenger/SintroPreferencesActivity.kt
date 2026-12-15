@@ -39,7 +39,8 @@ class SintroPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asHeader("Удалённые сообщения"))
         items.add(check(12, "Сохранять удалённые", SintroConfig.DELETED))
         items.add(UItem.asButton(13, "Журнал удалённых"))
-        items.add(UItem.asButton(14, "Очистить журнал"))
+        items.add(UItem.asButton(16, "История изменений"))
+        items.add(UItem.asButton(14, "Очистить журналы"))
         items.add(UItem.asShadow("Хранится только на этом телефоне. Секретные чаты и самоуничтожающиеся сообщения не сохраняются."))
 
         items.add(UItem.asHeader("Инструменты"))
@@ -82,9 +83,11 @@ class SintroPreferencesActivity : BasePreferencesActivity() {
         }
         when (item.id) {
             13 -> message("Удалённые", SintroDeleted.text())
+            16 -> message("Изменённые", SintroEdits.text())
             14 -> {
                 SintroDeleted.clear()
-                message("SintroGram", "Журнал очищен")
+                SintroEdits.clear()
+                message("SintroGram", "Журналы очищены")
             }
             7 -> message("Команды", SintroTools.HELP)
             8 -> messagesController.openByUserName(AUTHOR, this, 1)

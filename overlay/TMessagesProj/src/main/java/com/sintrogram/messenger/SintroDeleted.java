@@ -86,7 +86,7 @@ public class SintroDeleted {
         }
     }
 
-    private static String name(int account, long id) {
+    static String name(int account, long id) {
         MessagesStorage storage = MessagesStorage.getInstance(account);
         MessagesController controller = MessagesController.getInstance(account);
         if (id > 0) {

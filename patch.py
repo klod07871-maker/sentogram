@@ -181,4 +181,12 @@ after(TG + 'ui/Components/Switch.java', r'protected void onDraw\(Canvas canvas\)
       '\n        if (com.sintrogram.messenger.SintroIos.drawSwitch(canvas, this, progress)) {\n            return;\n        }')
 after(TG + 'ui/ActionBar/ActionBar.java', r'public void setBackButtonImage\(int resource\) \{',
       '\n        if (resource == org.telegram.messenger.R.drawable.ic_ab_back && com.sintrogram.messenger.SintroIos.active()) {\n            resource = org.telegram.messenger.R.drawable.sintro_ios_back;\n        }')
+# history of edited messages
+sub(TG + 'messenger/MessagesController.java', """        if (editingMessages != null) {
+            for (int b = 0, size = editingMessages.size(); b < size; b++) {
+                TLRPC.TL_messages_messages messagesRes""", """        if (editingMessages != null) {
+            com.sintrogram.messenger.SintroEdits.capture(currentAccount, editingMessages);
+            for (int b = 0, size = editingMessages.size(); b < size; b++) {
+                TLRPC.TL_messages_messages messagesRes""")
+after(launch, r'protected void onCreate\(Bundle savedInstanceState\) \{', '\n        com.sintrogram.messenger.SintroColors.shape();')
 print('patched')
