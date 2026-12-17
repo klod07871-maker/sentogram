@@ -29,7 +29,13 @@ shutil.copytree(os.path.join(here, 'overlay'), '.', dirs_exist_ok=True)
 sub(SA + 'build.gradle', "defaultConfig.applicationId = 'app.nimarkogram.messenger'", "defaultConfig.applicationId = 'com.sintrogram.messenger'")
 for f in glob.glob(P + 'src/main/res/values*/*.xml') + glob.glob(SA + 'src/main/res/values*/*.xml'):
     s = open(f, encoding='utf-8').read()
-    t = re.sub(r'(?<![/.\w@])NimarkoGram', 'SintroGram', s)
+    # element text only: attribute values such as string names must stay
+    t = s
+    for _ in range(12):
+        t2 = re.sub(r'(>[^<]*?)(?<![/.\w@])NimarkoGram', lambda m: m[1] + 'SintroGram', t)
+        if t2 == t:
+            break
+        t = t2
     if t != s:
         open(f, 'w', encoding='utf-8').write(t)
 
@@ -79,5 +85,38 @@ for dpi, size in (('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('
     folder = res + f'mipmap-{dpi}/'
     for f in glob.glob(folder + '*_launcher_sa.png'):
         img.save(f)
+
+# our authorship in the app, no calls home to the original author's servers
+SRC = glob.glob(P + 'src/main/java/**/*.java', recursive=True) + glob.glob(P + 'src/main/java/**/*.kt', recursive=True)
+for f in SRC:
+    s = open(f, encoding='utf-8').read()
+    t = s.replace('ettacent.dev', 'sintrogram.invalid').replace('https://t.me/NimarkoVPN_Bot', 'https://t.me/dexuvu')
+    t = re.sub(r'("[^"\n]*?)(?<![/.\w])NimarkoGram(?![A-Za-z0-9_])', lambda m: m[1] + 'SintroGram', t)
+    if t != s:
+        open(f, 'w', encoding='utf-8').write(t)
+app = P + 'src/main/java/app/nimarkogram/messenger/'
+sub(app + 'preferences/MainPreferencesActivity.java', 'SOURCE_REPOSITORY_URL = "https://github.com/Ettacent/NimarkoGram"', 'SOURCE_REPOSITORY_URL = "https://github.com/klod07871-maker/sentogram"')
+sub(app + 'updater/UpdateConfig.java', 'getBoolean("autoOTA", true)', 'getBoolean("autoOTA", false)')
+about = app + 'preferences/AboutPreferencesActivity.java'
+s = open(about, encoding='utf-8').read()
+i = s.index('        if (!BuildConfig.NIMARKO_PLAY) {')
+j = s.index('        items.add(UItem.asShadow(null));', i)
+s = s[:i] + (
+    '        items.add(UItem.asButton(9001, "Автор клиента: @dexuvu"));\n'
+    '        items.add(UItem.asButton(9002, "Исходный код SintroGram"));\n'
+    '        items.add(UItem.asButton(9003, "Сделан на основе NimarkoGram"));\n'
+    '        items.add(UItem.asShadow("SintroGram сделан на основе NimarkoGram (github.com/Ettacent/NimarkoGram), '
+    'который основан на официальном Telegram для Android. Лицензия GPL v2."));\n') + s[j + len('        items.add(UItem.asShadow(null));\n'):]
+old = '        if (item.id == ID_DEBUG) {'
+assert old in s
+s = s.replace(old, (
+    '        if (item.id == 9001) {\n'
+    '            org.telegram.messenger.browser.Browser.openUrl(getParentActivity(), "https://t.me/dexuvu");\n'
+    '        } else if (item.id == 9002) {\n'
+    '            org.telegram.messenger.browser.Browser.openUrl(getParentActivity(), "https://github.com/klod07871-maker/sentogram");\n'
+    '        } else if (item.id == 9003) {\n'
+    '            org.telegram.messenger.browser.Browser.openUrl(getParentActivity(), "https://github.com/Ettacent/NimarkoGram");\n'
+    '        } else if (item.id == ID_DEBUG) {'))
+open(about, 'w', encoding='utf-8').write(s)
 
 print('patched')
