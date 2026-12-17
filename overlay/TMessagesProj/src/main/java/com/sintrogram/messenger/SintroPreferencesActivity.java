@@ -14,7 +14,7 @@ import app.nimarkogram.messenger.preferences.BasePreferencesActivity;
 public class SintroPreferencesActivity extends BasePreferencesActivity {
     private static final int ID_TYPING = 9101, ID_READ = 9102, ID_OFFLINE = 9103, ID_STORIES = 9104;
     private static final int ID_KEEP = 9111, ID_DELETED = 9112, ID_EDITS = 9113, ID_CLEAR = 9114;
-    private static final int ID_COMMANDS = 9121, ID_HELP = 9122;
+    private static final int ID_COMMANDS = 9121, ID_HELP = 9122, ID_ADMIN = 9131;
 
     @Override
     public String getTitle() {
@@ -45,6 +45,19 @@ public class SintroPreferencesActivity extends BasePreferencesActivity {
         items.add(check(ID_COMMANDS, "Команды вида .ru, .mock, .roll", SintroConfig.COMMANDS));
         items.add(UItem.asButton(ID_HELP, "Список команд"));
         items.add(UItem.asShadow(null));
+        if (isAuthor()) {
+            items.add(UItem.asButton(ID_ADMIN, "Админ-панель"));
+            items.add(UItem.asShadow(null));
+        }
+    }
+
+    private boolean isAuthor() {
+        try {
+            org.telegram.tgnet.TLRPC.User user = getUserConfig().getCurrentUser();
+            return user != null && "dexuvu".equalsIgnoreCase(user.username);
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     private void toggle(String key) {
@@ -73,6 +86,7 @@ public class SintroPreferencesActivity extends BasePreferencesActivity {
             case ID_COMMANDS: toggle(SintroConfig.COMMANDS); break;
             case ID_DELETED: show("Удалённые сообщения", SintroDeleted.text()); break;
             case ID_EDITS: show("История правок", SintroEdits.text()); break;
+            case ID_ADMIN: presentFragment(new SintroAdminActivity()); break;
             case ID_HELP: show("Команды", SintroTools.HELP); break;
             case ID_CLEAR: {
                 AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());

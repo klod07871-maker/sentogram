@@ -81,6 +81,16 @@ public final class SintroVerified {
         });
     }
 
+    /** Called after the author changed the list from the admin panel. */
+    public static void update(JSONObject json) {
+        parse(json);
+        try {
+            ApplicationLoader.applicationContext.getSharedPreferences("sintrogram_verified", Context.MODE_PRIVATE)
+                    .edit().putString("json", json.toString()).apply();
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static void parse(JSONObject json) {
         users = read(json.optJSONArray("users"));
         chats = read(json.optJSONArray("chats"));
