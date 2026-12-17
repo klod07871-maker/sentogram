@@ -43,10 +43,9 @@ jobs:
           git submodule update --init --recursive --depth 1 --jobs 4
 
       - name: Turn it into SintroGram
-        env:
-          SINTRO_VERSION_CODE: ${{ format('{0}', 100000 + github.run_number) }}
         run: |
           pip install -q pillow
+          export SINTRO_VERSION_CODE=$((100000 + GITHUB_RUN_NUMBER))
           python3 patch.py up
 
       - name: Install SDK, NDK, CMake
