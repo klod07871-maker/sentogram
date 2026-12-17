@@ -122,4 +122,23 @@ open(about, 'w', encoding='utf-8').write(s)
 # updates come from our own GitHub, newer build number = update offered
 sub(app + 'updater/AppUpdater.java', 'https://update.sintrogram.invalid/api/app-version?id=nimarkogram', 'https://raw.githubusercontent.com/klod07871-maker/sentogram/nimarko/update.json')
 sub('gradle.properties', 'APP_VERSION_CODE=7421', 'APP_VERSION_CODE=' + os.environ.get('SINTRO_VERSION_CODE', '100000'))
+# SintroGram features: ghost mode, deleted messages, edit history, text commands, settings screen
+j = P + 'src/main/java/'
+after(j + 'org/telegram/tgnet/ConnectionsManager.java', r'TLObject hookedObject = objectIn;',
+      '\n        if (com.sintrogram.messenger.SintroGhost.swallow(objectIn)) {\n            return;\n        }')
+mc = j + 'org/telegram/messenger/MessagesController.java'
+after(mc, r'ArrayList<Integer> arrayList = deletedMessages\.valueAt\(a\);\s*getMessagesStorage\(\)\.getStorageQueue\(\)\.postRunnable\(\(\) -> \{',
+      '\n                    com.sintrogram.messenger.SintroDeleted.capture(currentAccount, key, arrayList);')
+after(mc, r'if \(editingMessages != null\) \{',
+      '\n                com.sintrogram.messenger.SintroEdits.capture(currentAccount, editingMessages);')
+after(j + 'org/telegram/ui/Components/ChatActivityEnterView.java',
+      r'public boolean processSendingText\(CharSequence text, boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars\) \{',
+      '\n        text = com.sintrogram.messenger.SintroTools.apply(text);')
+mp = app + 'preferences/MainPreferencesActivity.java'
+sub(mp, '        arrayList.add(category(this, ID_ABOUT, IconBackgroundColors.BLUE,',
+    '        arrayList.add(category(this, 9100, IconBackgroundColors.PURPLE,\n'
+    '                R.drawable.ghost_solar, R.string.SintroCatTitle, R.string.SintroCatSummary, "sintro"));\n'
+    '        arrayList.add(category(this, ID_ABOUT, IconBackgroundColors.BLUE,')
+sub(mp, '            case ID_ABOUT:\n', '            case 9100:\n                presentFragment(new com.sintrogram.messenger.SintroPreferencesActivity());\n                break;\n            case ID_ABOUT:\n')
+
 print('patched')

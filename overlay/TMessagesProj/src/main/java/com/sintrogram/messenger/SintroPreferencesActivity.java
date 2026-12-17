@@ -1,0 +1,92 @@
+package com.sintrogram.messenger;
+
+import android.view.View;
+
+import org.telegram.ui.ActionBar.AlertDialog;
+import org.telegram.ui.Components.UItem;
+import org.telegram.ui.Components.UniversalAdapter;
+
+import java.util.ArrayList;
+
+import app.nimarkogram.messenger.preferences.BasePreferencesActivity;
+
+/** SintroGram settings: ghost mode, deleted messages, edit history, text commands. */
+public class SintroPreferencesActivity extends BasePreferencesActivity {
+    private static final int ID_TYPING = 9101, ID_READ = 9102, ID_OFFLINE = 9103, ID_STORIES = 9104;
+    private static final int ID_KEEP = 9111, ID_DELETED = 9112, ID_EDITS = 9113, ID_CLEAR = 9114;
+    private static final int ID_COMMANDS = 9121, ID_HELP = 9122;
+
+    @Override
+    public String getTitle() {
+        return "SintroGram";
+    }
+
+    private static UItem check(int id, String text, String key) {
+        return UItem.asCheck(id, text).setChecked(SintroConfig.get(key));
+    }
+
+    @Override
+    public void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        items.add(UItem.asHeader("Режим призрака"));
+        items.add(check(ID_TYPING, "Не показывать «печатает…»", SintroConfig.GHOST_TYPING));
+        items.add(check(ID_READ, "Не помечать сообщения прочитанными", SintroConfig.GHOST_READ));
+        items.add(check(ID_OFFLINE, "Всегда «был(а) недавно» (оффлайн)", SintroConfig.GHOST_OFFLINE));
+        items.add(check(ID_STORIES, "Не отмечать просмотр историй", SintroConfig.GHOST_STORIES));
+        items.add(UItem.asShadow("Собеседники не увидят прочтение и набор текста. Пока режим включён, сообщения остаются непрочитанными для них."));
+
+        items.add(UItem.asHeader("Удалённые и изменённые"));
+        items.add(check(ID_KEEP, "Сохранять удалённые и правки", SintroConfig.DELETED));
+        items.add(UItem.asButton(ID_DELETED, "Журнал удалённых сообщений"));
+        items.add(UItem.asButton(ID_EDITS, "История правок"));
+        items.add(UItem.asButton(ID_CLEAR, "Очистить журналы"));
+        items.add(UItem.asShadow("Хранится только на этом телефоне. Секретные чаты и самоуничтожающиеся сообщения не сохраняются."));
+
+        items.add(UItem.asHeader("Текстовые команды"));
+        items.add(check(ID_COMMANDS, "Команды вида .ru, .mock, .roll", SintroConfig.COMMANDS));
+        items.add(UItem.asButton(ID_HELP, "Список команд"));
+        items.add(UItem.asShadow(null));
+    }
+
+    private void toggle(String key) {
+        SintroConfig.set(key, !SintroConfig.get(key));
+        if (listView != null && listView.adapter != null) {
+            listView.adapter.update(true);
+        }
+    }
+
+    private void show(String title, String text) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(title);
+        builder.setMessage(text);
+        builder.setPositiveButton("OK", null);
+        showDialog(builder.create());
+    }
+
+    @Override
+    public void onClick(UItem item, View view, int position, float x, float y) {
+        switch (item.id) {
+            case ID_TYPING: toggle(SintroConfig.GHOST_TYPING); break;
+            case ID_READ: toggle(SintroConfig.GHOST_READ); break;
+            case ID_OFFLINE: toggle(SintroConfig.GHOST_OFFLINE); break;
+            case ID_STORIES: toggle(SintroConfig.GHOST_STORIES); break;
+            case ID_KEEP: toggle(SintroConfig.DELETED); break;
+            case ID_COMMANDS: toggle(SintroConfig.COMMANDS); break;
+            case ID_DELETED: show("Удалённые сообщения", SintroDeleted.text()); break;
+            case ID_EDITS: show("История правок", SintroEdits.text()); break;
+            case ID_HELP: show("Команды", SintroTools.HELP); break;
+            case ID_CLEAR: {
+                AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+                builder.setTitle("Очистить журналы?");
+                builder.setMessage("Удалённые сообщения и история правок будут стёрты с телефона.");
+                builder.setPositiveButton("Очистить", (d, w) -> {
+                    SintroDeleted.clear();
+                    SintroEdits.clear();
+                });
+                builder.setNegativeButton("Отмена", null);
+                showDialog(builder.create());
+                break;
+            }
+            default: break;
+        }
+    }
+}
