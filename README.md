@@ -1,4 +1,4 @@
-# SintroGram
+# Lumigram
 
 Unofficial Telegram client for Android by @dexuvu.
 

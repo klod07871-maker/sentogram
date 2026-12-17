@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turns a checkout of NimarkoGram into SintroGram. Usage: patch.py <upstream dir>"""
+"""Turns a checkout of NimarkoGram into Lumigram. Usage: patch.py <upstream dir>"""
 import glob, os, re, shutil, sys
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -32,14 +32,14 @@ for f in glob.glob(P + 'src/main/res/values*/*.xml') + glob.glob(SA + 'src/main/
     # element text only: attribute values such as string names must stay
     t = s
     for _ in range(12):
-        t2 = re.sub(r'(>[^<]*?)(?<![/.\w@])NimarkoGram', lambda m: m[1] + 'SintroGram', t)
+        t2 = re.sub(r'(>[^<]*?)(?<![/.\w@])NimarkoGram', lambda m: m[1] + 'Lumigram', t)
         if t2 == t:
             break
         t = t2
     if t != s:
         open(f, 'w', encoding='utf-8').write(t)
 
-# launcher icon: violet square, white S, gold dot
+# launcher icon: violet square, white L, gold dot
 from PIL import Image, ImageDraw
 S = [(67, 41), (63, 32), (42, 31), (41, 43), (40, 53), (67, 54), (66, 65), (65, 77), (44, 77), (39, 67)]
 
@@ -56,11 +56,11 @@ def bezier(pts):
     return out
 
 
-curve = bezier(S + [S[-1]] * ((4 - len(S) % 3) % 3 + (0 if (len(S) - 1) % 3 == 0 else 0)))
+curve = [(43, 33), (43, 73), (68, 73)]
 VEC = '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">{}</vector>\n'
-path = 'M67,41 C63,32 42,31 41,43 C40,53 67,54 66,65 C65,77 44,77 39,67'
+path = 'M43,33 L43,73 L68,73'
 fg = (f'<path android:pathData="{path}" android:strokeColor="#FFFFFF" android:strokeWidth="10" android:strokeLineCap="round" android:fillColor="#00000000"/>'
-      '<path android:pathData="M72,29 a4.5,4.5 0 1,0 0.1,0 z" android:fillColor="#FFD45E"/>')
+      '<path android:pathData="M70,38 a4.5,4.5 0 1,0 0.1,0 z" android:fillColor="#FFD45E"/>')
 res = SA + 'src/main/res/'
 os.makedirs(res + 'drawable', exist_ok=True)
 open(res + 'drawable/sintro_fg.xml', 'w').write(VEC.format(fg))
@@ -81,7 +81,7 @@ for dpi, size in (('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('
         r = 5 / 108 * k
         d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, 255))
     r = 4.5 / 108 * k
-    d.ellipse((72 / 108 * k - r, 29 / 108 * k - r, 72 / 108 * k + r, 29 / 108 * k + r), fill=(0xFF, 0xD4, 0x5E, 255))
+    d.ellipse((70 / 108 * k - r, 38 / 108 * k - r, 70 / 108 * k + r, 38 / 108 * k + r), fill=(0xFF, 0xD4, 0x5E, 255))
     folder = res + f'mipmap-{dpi}/'
     for f in glob.glob(folder + '*_launcher_sa.png'):
         img.save(f)
@@ -91,7 +91,7 @@ SRC = glob.glob(P + 'src/main/java/**/*.java', recursive=True) + glob.glob(P + '
 for f in SRC:
     s = open(f, encoding='utf-8').read()
     t = s.replace('ettacent.dev', 'sintrogram.invalid').replace('https://t.me/NimarkoVPN_Bot', 'https://t.me/dexuvu')
-    t = re.sub(r'("[^"\n]*?)(?<![/.\w])NimarkoGram(?![A-Za-z0-9_])', lambda m: m[1] + 'SintroGram', t)
+    t = re.sub(r'("[^"\n]*?)(?<![/.\w])NimarkoGram(?![A-Za-z0-9_])', lambda m: m[1] + 'Lumigram', t)
     if t != s:
         open(f, 'w', encoding='utf-8').write(t)
 app = P + 'src/main/java/app/nimarkogram/messenger/'
@@ -103,9 +103,9 @@ i = s.index('        if (!BuildConfig.NIMARKO_PLAY) {')
 j = s.index('        items.add(UItem.asShadow(null));', i)
 s = s[:i] + (
     '        items.add(UItem.asButton(9001, "Автор клиента: @dexuvu"));\n'
-    '        items.add(UItem.asButton(9002, "Исходный код SintroGram"));\n'
+    '        items.add(UItem.asButton(9002, "Исходный код Lumigram"));\n'
     '        items.add(UItem.asButton(9003, "Сделан на основе NimarkoGram"));\n'
-    '        items.add(UItem.asShadow("SintroGram сделан на основе NimarkoGram (github.com/Ettacent/NimarkoGram), '
+    '        items.add(UItem.asShadow("Lumigram сделан на основе NimarkoGram (github.com/Ettacent/NimarkoGram), '
     'который основан на официальном Telegram для Android. Лицензия GPL v2."));\n') + s[j + len('        items.add(UItem.asShadow(null));\n'):]
 old = '        if (item.id == ID_DEBUG) {'
 assert old in s
@@ -122,7 +122,7 @@ open(about, 'w', encoding='utf-8').write(s)
 # updates come from our own GitHub, newer build number = update offered
 sub(app + 'updater/AppUpdater.java', 'https://update.sintrogram.invalid/api/app-version?id=nimarkogram', 'https://raw.githubusercontent.com/klod07871-maker/sentogram/nimarko/update.json')
 sub('gradle.properties', 'APP_VERSION_CODE=7421', 'APP_VERSION_CODE=' + os.environ.get('SINTRO_VERSION_CODE', '100000'))
-# SintroGram features: ghost mode, deleted messages, edit history, text commands, settings screen
+# Lumigram features: ghost mode, deleted messages, edit history, text commands, settings screen
 j = P + 'src/main/java/'
 after(j + 'org/telegram/tgnet/ConnectionsManager.java', r'TLObject hookedObject = objectIn;',
       '\n        if (com.sintrogram.messenger.SintroGhost.swallow(objectIn)) {\n            return;\n        }')
@@ -140,5 +140,26 @@ sub(mp, '        arrayList.add(category(this, ID_ABOUT, IconBackgroundColors.BLU
     '                R.drawable.ghost_solar, R.string.SintroCatTitle, R.string.SintroCatSummary, "sintro"));\n'
     '        arrayList.add(category(this, ID_ABOUT, IconBackgroundColors.BLUE,')
 sub(mp, '            case ID_ABOUT:\n', '            case 9100:\n                presentFragment(new com.sintrogram.messenger.SintroPreferencesActivity());\n                break;\n            case ID_ABOUT:\n')
+
+# Lumigram verification mark (list: verified.json), drawn by our own code, tap opens our card
+sub(app + 'badges/BadgesController.java', '            BadgeEntry e = isUser ? getUserEntry(id) : getChatEntry(id);',
+    '            if (com.sintrogram.messenger.SintroVerified.has(id, isUser)) {\n'
+    '                return com.sintrogram.messenger.SintroVerified.BADGE;\n            }\n'
+    '            BadgeEntry e = isUser ? getUserEntry(id) : getChatEntry(id);')
+emoji = j + 'org/telegram/ui/Components/AnimatedEmojiDrawable.java'
+sub(emoji, 'if (document != null || documentRequestPending || documentId == 0) return;',
+    'if (document != null || documentRequestPending || documentId == 0 || documentId == com.sintrogram.messenger.SintroBadge.ID) return;')
+after(emoji, r'private void draw\(Canvas canvas, boolean ownsLoadFade\) \{',
+      '\n        if (documentId == com.sintrogram.messenger.SintroBadge.ID) {\n            com.sintrogram.messenger.SintroBadge.draw(canvas, getBounds(), alpha);\n            return;\n        }')
+after(emoji, r'public void draw\(Canvas canvas, Rect drawableBounds, float alpha\) \{',
+      '\n        if (documentId == com.sintrogram.messenger.SintroBadge.ID) {\n            com.sintrogram.messenger.SintroBadge.draw(canvas, drawableBounds, alpha);\n            return;\n        }')
+after(emoji, r'if \(!\(drawable instanceof AnimatedEmojiDrawable\)\) \{\s*return true;\s*\}',
+      '\n            if (((AnimatedEmojiDrawable) drawable).getDocumentId() == com.sintrogram.messenger.SintroBadge.ID) {\n                return true;\n            }')
+after(j + 'org/telegram/ui/ProfileActivity.java', r'private void showNimarkoBadgeBulletin\(app\.nimarkogram\.messenger\.api\.dto\.BadgeDTO badge\) \{\s*try \{',
+      '\n            if (badge != null && badge.getDocumentId() == com.sintrogram.messenger.SintroBadge.ID) {\n'
+      '                com.sintrogram.messenger.SintroBadge.showFor(this, currentAccount, userId != 0 ? userId : -chatId);\n                return;\n            }')
+after(j + 'org/telegram/ui/Components/ChatAvatarContainer.java', r'private void showNimarkoBadgeBulletin\(app\.nimarkogram\.messenger\.api\.dto\.BadgeDTO badge\) \{\s*try \{',
+      '\n            if (badge != null && parentFragment != null && badge.getDocumentId() == com.sintrogram.messenger.SintroBadge.ID) {\n'
+      '                com.sintrogram.messenger.SintroBadge.showFor(parentFragment, currentAccount, parentFragment.getDialogId());\n                return;\n            }')
 
 print('patched')

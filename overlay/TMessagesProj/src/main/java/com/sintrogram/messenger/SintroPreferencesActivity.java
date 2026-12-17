@@ -10,7 +10,7 @@ import java.util.ArrayList;
 
 import app.nimarkogram.messenger.preferences.BasePreferencesActivity;
 
-/** SintroGram settings: ghost mode, deleted messages, edit history, text commands. */
+/** Lumigram settings: ghost mode, deleted messages, edit history, text commands. */
 public class SintroPreferencesActivity extends BasePreferencesActivity {
     private static final int ID_TYPING = 9101, ID_READ = 9102, ID_OFFLINE = 9103, ID_STORIES = 9104;
     private static final int ID_KEEP = 9111, ID_DELETED = 9112, ID_EDITS = 9113, ID_CLEAR = 9114;
@@ -18,7 +18,7 @@ public class SintroPreferencesActivity extends BasePreferencesActivity {
 
     @Override
     public String getTitle() {
-        return "SintroGram";
+        return "Lumigram";
     }
 
     private static UItem check(int id, String text, String key) {

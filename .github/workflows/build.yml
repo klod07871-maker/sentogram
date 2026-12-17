@@ -42,7 +42,7 @@ jobs:
           git checkout -q FETCH_HEAD
           git submodule update --init --recursive --depth 1 --jobs 4
 
-      - name: Turn it into SintroGram
+      - name: Turn it into Lumigram
         run: |
           pip install -q pillow
           export SINTRO_VERSION_CODE=$((100000 + GITHUB_RUN_NUMBER))
@@ -76,11 +76,11 @@ jobs:
       - name: Name the APK
         run: |
           mkdir out
-          cp up/TMessagesProj_AppStandalone/build/outputs/apk/afat/standalone/app.apk "out/SintroGram-13.4.6-arm64-armv7.apk"
+          cp up/TMessagesProj_AppStandalone/build/outputs/apk/afat/standalone/app.apk "out/Lumigram-13.4.6-arm64-armv7.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SintroGram
+          name: Lumigram
           path: out/*.apk
           if-no-files-found: error
 
@@ -89,7 +89,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="n13-${{ github.run_number }}"
-          gh release create "$TAG" --title "SintroGram 13.4.6 ($TAG)" --notes "One APK for 32-bit and 64-bit phones" || true
+          gh release create "$TAG" --title "Lumigram 13.4.6 ($TAG)" --notes "One APK for 32-bit and 64-bit phones" || true
           gh release upload "$TAG" out/*.apk --clobber
 
       - name: Announce update to installed apps
