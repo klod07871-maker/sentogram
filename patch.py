@@ -162,4 +162,12 @@ after(j + 'org/telegram/ui/Components/ChatAvatarContainer.java', r'private void 
       '\n            if (badge != null && parentFragment != null && badge.getDocumentId() == com.sintrogram.messenger.SintroBadge.ID) {\n'
       '                com.sintrogram.messenger.SintroBadge.showFor(parentFragment, currentAccount, parentFragment.getDialogId());\n                return;\n            }')
 
+# our own mark instead of the original plane: splash, welcome screen, settings header
+art = P + 'src/main/res/values/nm_brand_art.xml'
+t = open(art, encoding='utf-8').read()
+t = re.sub(r'(<string name="nm_brand_plane_body_path"[^>]*>)[^<]*', r'\1M0 0H70V190H180V260H0Z', t)
+t = re.sub(r'(<string name="nm_brand_plane_wing_path"[^>]*>)[^<]*', r'\1M120 0H170V50H120Z', t)
+open(art, 'w', encoding='utf-8').write(t)
+sub(j + 'org/telegram/ui/IntroActivity.java', 'paint.setColor(ThemeColors.TELEGRAM_COLOR);', 'paint.setColor(0xFF4A35D9);')
+
 print('patched')
