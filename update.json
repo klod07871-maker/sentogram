@@ -1,0 +1,9 @@
+{
+ "version": "13.4.6",
+ "versionCode": 100020,
+ "url": "https://github.com/klod07871-maker/sentogram/releases/download/n13-20/SintroGram-13.4.6-arm64-armv7.apk",
+ "size": 157858336,
+ "sha256": "e97014be7ea7af545c42ddb48a63d24d21668ce91bae9e0f5e61c2a3dfcc900f",
+ "date": 1797490350038,
+ "changelog": "Fix workflow: compute version code in shell"
+}
