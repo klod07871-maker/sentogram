@@ -2,7 +2,7 @@ name: Build APK
 on:
   push:
     branches: [nimarko]
-    paths-ignore: ['**.md', 'verified.json']
+    paths-ignore: ['**.md', 'verified.json', 'update.json']
   workflow_dispatch:
 
 permissions:
@@ -43,6 +43,8 @@ jobs:
           git submodule update --init --recursive --depth 1 --jobs 4
 
       - name: Turn it into SintroGram
+        env:
+          SINTRO_VERSION_CODE: ${{ format('{0}', 100000 + github.run_number) }}
         run: |
           pip install -q pillow
           python3 patch.py up
@@ -90,3 +92,29 @@ jobs:
           TAG="n13-${{ github.run_number }}"
           gh release create "$TAG" --title "SintroGram 13.4.6 ($TAG)" --notes "One APK for 32-bit and 64-bit phones" || true
           gh release upload "$TAG" out/*.apk --clobber
+
+      - name: Announce update to installed apps
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          FILE=$(ls out/*.apk | head -1)
+          python3 - "$FILE" <<'PY'
+          import hashlib, json, os, subprocess, sys, time
+          f = sys.argv[1]
+          tag = "n13-" + os.environ["GITHUB_RUN_NUMBER"]
+          data = {
+              "version": "13.4.6",
+              "versionCode": 100000 + int(os.environ["GITHUB_RUN_NUMBER"]),
+              "url": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{tag}/{os.path.basename(f)}",
+              "size": os.path.getsize(f),
+              "sha256": hashlib.sha256(open(f, "rb").read()).hexdigest(),
+              "date": int(time.time() * 1000),
+              "changelog": subprocess.check_output(["git", "log", "-1", "--format=%s"], text=True).strip(),
+          }
+          json.dump(data, open("update.json", "w"), indent=1)
+          PY
+          git config user.name "sintrogram-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add update.json
+          git commit -qm "update.json for ${GITHUB_RUN_NUMBER}" || exit 0
+          git pull -q --rebase origin nimarko && git push -q origin HEAD:nimarko

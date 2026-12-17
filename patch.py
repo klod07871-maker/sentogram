@@ -96,7 +96,7 @@ for f in SRC:
         open(f, 'w', encoding='utf-8').write(t)
 app = P + 'src/main/java/app/nimarkogram/messenger/'
 sub(app + 'preferences/MainPreferencesActivity.java', 'SOURCE_REPOSITORY_URL = "https://github.com/Ettacent/NimarkoGram"', 'SOURCE_REPOSITORY_URL = "https://github.com/klod07871-maker/sentogram"')
-sub(app + 'updater/UpdateConfig.java', 'getBoolean("autoOTA", true)', 'getBoolean("autoOTA", false)')
+sub(app + 'updater/UpdateConfig.java', 'getBoolean("autoOTA", true)', 'getBoolean("autoOTA", true)')
 about = app + 'preferences/AboutPreferencesActivity.java'
 s = open(about, encoding='utf-8').read()
 i = s.index('        if (!BuildConfig.NIMARKO_PLAY) {')
@@ -119,4 +119,7 @@ s = s.replace(old, (
     '        } else if (item.id == ID_DEBUG) {'))
 open(about, 'w', encoding='utf-8').write(s)
 
+# updates come from our own GitHub, newer build number = update offered
+sub(app + 'updater/AppUpdater.java', 'https://update.sintrogram.invalid/api/app-version?id=nimarkogram', 'https://raw.githubusercontent.com/klod07871-maker/sentogram/nimarko/update.json')
+sub('gradle.properties', 'APP_VERSION_CODE=7421', 'APP_VERSION_CODE=' + os.environ.get('SINTRO_VERSION_CODE', '100000'))
 print('patched')
