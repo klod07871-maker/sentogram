@@ -1,7 +1,7 @@
 name: Build APK
 on:
   push:
-    branches: [main]
+    branches: [nimarko]
     paths-ignore: ['**.md', 'verified.json']
   workflow_dispatch:
 
@@ -13,16 +13,12 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  UPSTREAM_COMMIT: b4d852f48f2734a0bee1a74a0939be621612262a
+  UPSTREAM_COMMIT: be28afab63652854084cc7ffab2adbd44856a081
 
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 355
-    strategy:
-      fail-fast: false
-      matrix:
-        flavor: [Armv7, Arm64]
     steps:
       - uses: actions/checkout@v4
 
@@ -38,61 +34,59 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Get exteraGram sources
+      - name: Get NimarkoGram sources
         run: |
           git init -q up && cd up
-          git remote add origin https://github.com/exteraSquad/exteraGram.git
+          git remote add origin https://github.com/Ettacent/NimarkoGram.git
           git fetch -q --depth 1 origin "$UPSTREAM_COMMIT"
           git checkout -q FETCH_HEAD
           git submodule update --init --recursive --depth 1 --jobs 4
 
       - name: Turn it into SintroGram
-        run: python3 patch.py up
+        run: |
+          pip install -q pillow
+          python3 patch.py up
 
       - name: Install SDK, NDK, CMake
         run: |
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDK" --licenses > /dev/null || true
-          "$SDK" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;4.1.2" > /dev/null
+          "$SDK" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1" > /dev/null
           sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build nasm yasm gperf > /dev/null
-
-      - name: Write API_KEYS
-        env:
-          TG_API_ID: ${{ secrets.TG_API_ID }}
-          TG_API_HASH: ${{ secrets.TG_API_HASH }}
-        run: |
-          if [ -z "$TG_API_ID" ] || [ -z "$TG_API_HASH" ]; then
-            echo "::warning::TG_API_ID / TG_API_HASH not set: login will not work"
-          fi
-          {
-            echo "APP_ID = ${TG_API_ID:-0}"
-            echo "APP_HASH = \"${TG_API_HASH}\""
-            echo "MAPS_V2_API = 0"
-            echo "SIGNING_KEY_ALIAS = sintrogram"
-            echo "SIGNING_KEY_PASSWORD = sintrogram"
-            echo "SIGNING_KEY_STORE_PASSWORD = sintrogram"
-          } > up/API_KEYS
 
       - name: Build
         working-directory: up
         env:
-          BUILD_PYTHON: python3.11
-          # the plugin analyzer download hits GitHub's anonymous rate limit without it
+          TELEGRAM_API_ID: ${{ secrets.TG_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TG_API_HASH }}
+          RELEASE_STORE_FILE: ${{ github.workspace }}/overlay/sintro.jks
+          RELEASE_STORE_PASSWORD: sintrogram
+          RELEASE_KEY_ALIAS: sintrogram
+          RELEASE_KEY_PASSWORD: sintrogram
+          NIMARKO_BUILD_PYTHON: python3.11
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ -z "$TELEGRAM_API_ID" ] || [ -z "$TELEGRAM_API_HASH" ]; then
+            echo "::warning::TG_API_ID / TG_API_HASH not set: login will not work"
+          fi
           chmod +x gradlew
-          ./gradlew :TMessagesProj:assembleFull${{ matrix.flavor }}Release --stacktrace
+          ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone --stacktrace
+
+      - name: Name the APK
+        run: |
+          mkdir out
+          cp up/TMessagesProj_AppStandalone/build/outputs/apk/afat/standalone/app.apk "out/SintroGram-13.4.6-arm64-armv7.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SintroGram-${{ matrix.flavor }}
-          path: up/TMessagesProj/build/outputs/apk/**/*.apk
+          name: SintroGram
+          path: out/*.apk
           if-no-files-found: error
 
       - name: Publish to Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v13-${{ github.run_number }}"
-          gh release create "$TAG" --title "SintroGram 13.2.2 ($TAG)" --notes "armeabi-v7a = 32-bit, arm64-v8a = 64-bit" || true
-          find up/TMessagesProj/build/outputs/apk -name '*.apk' -exec gh release upload "$TAG" {} --clobber \;
+          TAG="n13-${{ github.run_number }}"
+          gh release create "$TAG" --title "SintroGram 13.4.6 ($TAG)" --notes "One APK for 32-bit and 64-bit phones" || true
+          gh release upload "$TAG" out/*.apk --clobber
