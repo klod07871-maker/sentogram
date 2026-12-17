@@ -1,9 +1,9 @@
 {
  "version": "13.4.6",
- "versionCode": 100020,
- "url": "https://github.com/klod07871-maker/sentogram/releases/download/n13-20/SintroGram-13.4.6-arm64-armv7.apk",
- "size": 157858336,
- "sha256": "e97014be7ea7af545c42ddb48a63d24d21668ce91bae9e0f5e61c2a3dfcc900f",
- "date": 1797490350038,
- "changelog": "Fix workflow: compute version code in shell"
+ "versionCode": 100023,
+ "url": "https://github.com/klod07871-maker/sentogram/releases/download/n13-23/Lumigram-13.4.6-arm64-armv7.apk",
+ "size": 157803778,
+ "sha256": "c534bb7f40bee8c745b50a087aeebe9f30f07e86a29aee31a675a330c12d9432",
+ "date": 1797542190965,
+ "changelog": "Admin panel: grant/remove verification mark, announcement, GitHub token"
 }
