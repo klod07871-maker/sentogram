@@ -14,7 +14,7 @@ import app.nimarkogram.messenger.preferences.BasePreferencesActivity;
 public class SintroPreferencesActivity extends BasePreferencesActivity {
     private static final int ID_TYPING = 9101, ID_READ = 9102, ID_OFFLINE = 9103, ID_STORIES = 9104;
     private static final int ID_KEEP = 9111, ID_DELETED = 9112, ID_EDITS = 9113, ID_CLEAR = 9114;
-    private static final int ID_COMMANDS = 9121, ID_HELP = 9122, ID_ADMIN = 9131, ID_DESIGN = 9105, ID_TPL_ADD = 9141, ID_TPL_LIST = 9142, ID_AUTO = 9151, ID_AUTO_TEXT = 9152;
+    private static final int ID_COMMANDS = 9121, ID_HELP = 9122, ID_ADMIN = 9131, ID_DESIGN = 9105, ID_TPL_ADD = 9141, ID_TPL_LIST = 9142, ID_AUTO = 9151, ID_AUTO_TEXT = 9152, ID_STRETCH = 9106;
 
     @Override
     public String getTitle() {
@@ -29,6 +29,7 @@ public class SintroPreferencesActivity extends BasePreferencesActivity {
     public void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asHeader("Оформление"));
         items.add(check(ID_DESIGN, "Тёмный фиолет Lumigram", SintroConfig.DESIGN));
+        items.add(UItem.asButton(ID_STRETCH, "Растянуть экран", SintroStretch.NAMES[SintroStretch.current()]));
         items.add(UItem.asShadow("Фиолетовая палитра и яркие пузыри. После переключения перезапусти приложение."));
 
         items.add(UItem.asHeader("Режим призрака"));
@@ -101,6 +102,20 @@ public class SintroPreferencesActivity extends BasePreferencesActivity {
                 toggle(SintroConfig.DESIGN);
                 SintroColors.reset();
                 break;
+            case ID_STRETCH: {
+                AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+                builder.setTitle("Растянуть экран");
+                builder.setItems(SintroStretch.NAMES, (d, which) -> {
+                    SintroStretch.set(which);
+                    SintroStretch.apply(getParentActivity());
+                    if (listView != null && listView.adapter != null) {
+                        listView.adapter.update(true);
+                    }
+                });
+                builder.setNegativeButton("Отмена", null);
+                showDialog(builder.create());
+                break;
+            }
             case ID_AUTO: toggle(SintroConfig.AUTO); break;
             case ID_AUTO_TEXT: autoText(); break;
             case ID_TPL_ADD: addTemplate(); break;

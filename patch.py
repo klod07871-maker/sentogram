@@ -232,4 +232,7 @@ after(j + 'org/telegram/messenger/MessagesController.java',
       '\n        if (mode != ChatActivity.MODE_SCHEDULED && mode != ChatActivity.MODE_QUICK_REPLIES && mode != ChatActivity.MODE_WELCOME_MESSAGES) {\n'
       '            com.sintrogram.messenger.SintroAuto.onIncoming(currentAccount, dialogId, messages);\n        }')
 
+# stretch the screen
+after(j + 'org/telegram/ui/LaunchActivity.java', r'protected void onResume\(\) \{', '\n        com.sintrogram.messenger.SintroStretch.apply(this);')
+
 print('patched')
