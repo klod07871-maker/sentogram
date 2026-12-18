@@ -14,7 +14,7 @@ import app.nimarkogram.messenger.preferences.BasePreferencesActivity;
 public class SintroPreferencesActivity extends BasePreferencesActivity {
     private static final int ID_TYPING = 9101, ID_READ = 9102, ID_OFFLINE = 9103, ID_STORIES = 9104;
     private static final int ID_KEEP = 9111, ID_DELETED = 9112, ID_EDITS = 9113, ID_CLEAR = 9114;
-    private static final int ID_COMMANDS = 9121, ID_HELP = 9122, ID_ADMIN = 9131, ID_DESIGN = 9105, ID_TPL_ADD = 9141, ID_TPL_LIST = 9142;
+    private static final int ID_COMMANDS = 9121, ID_HELP = 9122, ID_ADMIN = 9131, ID_DESIGN = 9105, ID_TPL_ADD = 9141, ID_TPL_LIST = 9142, ID_AUTO = 9151, ID_AUTO_TEXT = 9152;
 
     @Override
     public String getTitle() {
@@ -44,6 +44,11 @@ public class SintroPreferencesActivity extends BasePreferencesActivity {
         items.add(UItem.asButton(ID_EDITS, "История правок"));
         items.add(UItem.asButton(ID_CLEAR, "Очистить журналы"));
         items.add(UItem.asShadow("Хранится только на этом телефоне. Секретные чаты и самоуничтожающиеся сообщения не сохраняются."));
+
+        items.add(UItem.asHeader("Автоответчик"));
+        items.add(check(ID_AUTO, "Отвечать автоматически", SintroConfig.AUTO));
+        items.add(UItem.asButton(ID_AUTO_TEXT, "Текст ответа"));
+        items.add(UItem.asShadow("Одно сообщение на личный чат раз в 6 часов. Ботам и на старые сообщения не отвечает. Работает, пока приложение запущено."));
 
         items.add(UItem.asHeader("Текстовые команды"));
         items.add(check(ID_COMMANDS, "Команды вида .ru, .mock, .roll", SintroConfig.COMMANDS));
@@ -96,6 +101,8 @@ public class SintroPreferencesActivity extends BasePreferencesActivity {
                 toggle(SintroConfig.DESIGN);
                 SintroColors.reset();
                 break;
+            case ID_AUTO: toggle(SintroConfig.AUTO); break;
+            case ID_AUTO_TEXT: autoText(); break;
             case ID_TPL_ADD: addTemplate(); break;
             case ID_TPL_LIST: listTemplates(); break;
             case ID_ADMIN: presentFragment(new SintroAdminActivity()); break;
@@ -164,6 +171,25 @@ public class SintroPreferencesActivity extends BasePreferencesActivity {
         builder.setNegativeButton("Удалить все", (d, w) -> {
             for (String n : SintroTemplates.names()) SintroTemplates.remove(n);
         });
+        showDialog(builder.create());
+    }
+
+    private void autoText() {
+        if (getParentActivity() == null) return;
+        android.widget.EditText field = new android.widget.EditText(getParentActivity());
+        field.setHint("Привет! Отвечу позже.");
+        field.setText(SintroConfig.getString(SintroAuto.TEXT));
+        field.setTextColor(getThemedColor(org.telegram.ui.ActionBar.Theme.key_dialogTextBlack));
+        field.setHintTextColor(getThemedColor(org.telegram.ui.ActionBar.Theme.key_dialogTextHint));
+        android.widget.FrameLayout frame = new android.widget.FrameLayout(getParentActivity());
+        int pad = org.telegram.messenger.AndroidUtilities.dp(22);
+        frame.setPadding(pad, 0, pad, 0);
+        frame.addView(field, new android.widget.FrameLayout.LayoutParams(-1, -2));
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle("Текст автоответа");
+        builder.setView(frame);
+        builder.setPositiveButton("Сохранить", (d, w) -> SintroConfig.setString(SintroAuto.TEXT, field.getText().toString().trim()));
+        builder.setNegativeButton("Отмена", null);
         showDialog(builder.create());
     }
 }

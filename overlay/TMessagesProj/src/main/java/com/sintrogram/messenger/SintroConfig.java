@@ -14,6 +14,7 @@ public final class SintroConfig {
     public static final String COMMANDS = "textCommands";
     public static final String DELETED = "keepDeleted";
     public static final String DESIGN = "design";
+    public static final String AUTO = "autoReply";
 
     private static SharedPreferences prefs;
 

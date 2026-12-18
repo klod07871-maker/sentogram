@@ -226,4 +226,10 @@ after(j + 'org/telegram/ui/LaunchActivity.java', r'protected void onCreate\(Bund
 sub(j + 'org/telegram/ui/Components/glass/GlassTabView.java', 'Theme.multAlpha(colorSelected, 0.09f * alpha)', 'Theme.multAlpha(colorSelected, com.sintrogram.messenger.SintroColors.tabAlpha(0.09f) * alpha)')
 sub(j + 'org/telegram/ui/MainTabsLayout.java', 'Theme.multAlpha(Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider), 0.09f)', 'Theme.multAlpha(Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider), com.sintrogram.messenger.SintroColors.tabAlpha(0.09f))', count=2)
 
+# auto-reply
+after(j + 'org/telegram/messenger/MessagesController.java',
+      r'public boolean updateInterfaceWithMessages\(long dialogId, ArrayList<MessageObject> messages, int mode\) \{\s*if \(messages == null \|\| messages\.isEmpty\(\)\) \{\s*return false;\s*\}',
+      '\n        if (mode != ChatActivity.MODE_SCHEDULED && mode != ChatActivity.MODE_QUICK_REPLIES && mode != ChatActivity.MODE_WELCOME_MESSAGES) {\n'
+      '            com.sintrogram.messenger.SintroAuto.onIncoming(currentAccount, dialogId, messages);\n        }')
+
 print('patched')
