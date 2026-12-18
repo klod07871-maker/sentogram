@@ -151,6 +151,10 @@ s = open(about, encoding='utf-8').read()
 i = s.index('        if (!BuildConfig.NIMARKO_PLAY) {')
 j = s.index('        items.add(UItem.asShadow(null));', i)
 s = s[:i] + (
+    '        if (!BuildConfig.NIMARKO_PLAY) {\n'
+    '            items.add(category(this, ID_UPDATES, IconBackgroundColors.BLUE, R.drawable.msg_info_solar,\n'
+    '                    R.string.UP_CheckForUpdates, R.string.NM_SettingsSummaryUpdates, "nimarko_updates"));\n'
+    '        }\n'
     '        items.add(UItem.asButton(9001, "Автор клиента: @dexuvu"));\n'
     '        items.add(UItem.asButton(9002, "Исходный код Lumigram"));\n'
     '        items.add(UItem.asButton(9003, "Сделан на основе NimarkoGram"));\n'
