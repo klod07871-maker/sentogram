@@ -1,9 +1,9 @@
 {
  "version": "13.4.6",
- "versionCode": 100027,
- "url": "https://github.com/klod07871-maker/sentogram/releases/download/n13-27/Lumigram-13.4.6-arm64-armv7.apk",
- "size": 157966818,
- "sha256": "43a106189adc97ee473b0b05994b150c851570e89a0649f650d100601cde9719",
- "date": 1797591134537,
- "changelog": "Admin: decorative Lumigram collection (always marked VISUAL)"
+ "versionCode": 100029,
+ "url": "https://github.com/klod07871-maker/sentogram/releases/download/n13-29/Lumigram-13.4.6-arm64-armv7.apk",
+ "size": 157968349,
+ "sha256": "cdba6a64121340d28ab7c08bdb14eb9e194e788c0b51cc9e182ef43876d21055",
+ "date": 1797626746358,
+ "changelog": "Stretch: lay out narrower and stretch over the whole screen"
 }
