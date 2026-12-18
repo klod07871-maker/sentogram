@@ -39,52 +39,101 @@ for f in glob.glob(P + 'src/main/res/values*/*.xml') + glob.glob(SA + 'src/main/
     if t != s:
         open(f, 'w', encoding='utf-8').write(t)
 
-# launcher icon: violet square, white L, gold dot
+# launcher icon: faceted paper dart on a violet gradient, glowing trail
 from PIL import Image, ImageDraw
-S = [(67, 41), (63, 32), (42, 31), (41, 43), (40, 53), (67, 54), (66, 65), (65, 77), (44, 77), (39, 67)]
+C0, C1 = (0x1B, 0x10, 0x55), (0x8A, 0x3F, 0xE8)  # gradient corners
+DART = [  # (points in a 108 grid, colour)
+    ([(80, 30), (28, 50), (51, 58)], (255, 255, 255)),
+    ([(80, 30), (51, 58), (52, 84)], (255, 176, 99)),
+    ([(51, 58), (28, 50), (46, 70)], (255, 223, 190)),
+]
+SPARKS = [(23, 74, 3.2), (33, 87, 2.2), (15, 63, 2.0), (70, 14, 2.4), (92, 44, 1.8)]
 
 
-def bezier(pts):
-    out = []
-    for i in range(0, len(pts) - 1, 3):
-        p0, p1, p2, p3 = pts[i:i + 4]
-        for k in range(21):
-            t = k / 20
-            u = 1 - t
-            out.append((u**3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t**3 * p3[0],
-                        u**3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t**3 * p3[1]))
+def fit(p, k=0.88):
+    return (54 + (p[0] - 54) * k, 54 + (p[1] - 54) * k)
+
+
+def hexc(c):
+    return '#%02X%02X%02X' % c
+
+
+def dart_paths():
+    out = ''
+    for poly, col in DART:
+        pts = [fit(p) for p in poly]
+        d = 'M%.1f,%.1f L%.1f,%.1f L%.1f,%.1f z' % (pts[0] + pts[1] + pts[2])
+        out += '<path android:pathData="%s" android:fillColor="%s"/>' % (d, hexc(col))
+    for x, y, r in SPARKS:
+        x, y = fit((x, y))
+        out += '<path android:pathData="M%.1f,%.1f a%.1f,%.1f 0 1,0 0.1,0 z" android:fillColor="#FFD45E"/>' % (x, y - r, r, r)
     return out
 
 
-curve = [(43, 33), (43, 73), (68, 73)]
-VEC = '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">{}</vector>\n'
-path = 'M43,33 L43,73 L68,73'
-fg = (f'<path android:pathData="{path}" android:strokeColor="#FFFFFF" android:strokeWidth="10" android:strokeLineCap="round" android:fillColor="#00000000"/>'
-      '<path android:pathData="M70,38 a4.5,4.5 0 1,0 0.1,0 z" android:fillColor="#FFD45E"/>')
+GRAD = ('<path android:pathData="M0,0h108v108h-108z"><aapt:attr name="android:fillColor"><gradient android:type="linear" '
+        'android:startX="0" android:startY="0" android:endX="108" android:endY="108" android:startColor="%s" android:endColor="%s"/>'
+        '</aapt:attr></path>') % (hexc(C0), hexc(C1))
+VEC = ('<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" '
+       'android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">{}</vector>\n')
 res = SA + 'src/main/res/'
 os.makedirs(res + 'drawable', exist_ok=True)
-open(res + 'drawable/sintro_fg.xml', 'w').write(VEC.format(fg))
-open(res + 'drawable/sintro_bg.xml', 'w').write(VEC.format('<path android:pathData="M0,0h108v108h-108z" android:fillColor="#4A35D9"/>'))
+open(res + 'drawable/sintro_fg.xml', 'w').write(VEC.format(dart_paths()))
+open(res + 'drawable/sintro_bg.xml', 'w').write(VEC.format(GRAD))
 adaptive = ('<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">'
             '<background android:drawable="@drawable/sintro_bg"/><foreground android:drawable="@drawable/sintro_fg"/>'
             '<monochrome android:drawable="@drawable/sintro_fg"/></adaptive-icon>\n')
 for f in glob.glob(res + 'mipmap-anydpi-v26/*_launcher_sa.xml'):
     open(f, 'w').write(adaptive)
-for dpi, size in (('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)):
-    k = size * 4
+
+
+def render(k):
+    bg = Image.new('RGBA', (k, k))
+    px = bg.load()
+    for y in range(k):
+        for x in range(k):
+            t = (x + y) / (2 * k - 2)
+            px[x, y] = tuple(int(C0[i] + (C1[i] - C0[i]) * t) for i in range(3)) + (255,)
+    mask = Image.new('L', (k, k), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, k - 1, k - 1), radius=k // 4, fill=255)
     img = Image.new('RGBA', (k, k), (0, 0, 0, 0))
+    img.paste(bg, (0, 0), mask)
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle((0, 0, k - 1, k - 1), radius=k // 4, fill=(0x4A, 0x35, 0xD9, 255))
-    pts = [(x / 108 * k, y / 108 * k) for x, y in curve]
-    d.line(pts, fill=(255, 255, 255, 255), width=int(10 / 108 * k), joint='curve')
-    for x, y in (pts[0], pts[-1]):
-        r = 5 / 108 * k
-        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, 255))
-    r = 4.5 / 108 * k
-    d.ellipse((70 / 108 * k - r, 38 / 108 * k - r, 70 / 108 * k + r, 38 / 108 * k + r), fill=(0xFF, 0xD4, 0x5E, 255))
-    folder = res + f'mipmap-{dpi}/'
-    for f in glob.glob(folder + '*_launcher_sa.png'):
+    for poly, col in DART:
+        d.polygon([(fit(p)[0] / 108 * k, fit(p)[1] / 108 * k) for p in poly], fill=col + (255,))
+    for x, y, r in SPARKS:
+        x, y = fit((x, y))
+        x, y, r = x / 108 * k, y / 108 * k, r / 108 * k
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(0xFF, 0xD4, 0x5E, 255))
+    return img
+
+
+for dpi, size in (('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)):
+    img = render(size * 4).resize((size, size), Image.LANCZOS)
+    for f in glob.glob(res + f'mipmap-{dpi}/*_launcher_sa.png'):
         img.save(f)
+
+# splash and welcome marks use the same dart
+d3 = ''
+for poly, col in DART:
+    d3 += '<path android:pathData="M%d,%d L%d,%d L%d,%d z" android:fillColor="%s"/>' % (poly[0] + poly[1] + poly[2] + (hexc(col),))
+for x, y, r in SPARKS:
+    d3 += '<path android:pathData="M%.1f,%.1f a%.1f,%.1f 0 1,0 0.1,0 z" android:fillColor="#FFD45E"/>' % (x, y - r, r, r)
+P_RES = P + 'src/main/res/drawable/'
+open(P_RES + 'nm_intro_brand_mark.xml', 'w').write(
+    '<?xml version="1.0" encoding="utf-8"?>\n<vector xmlns:android="http://schemas.android.com/apk/res/android" '
+    'android:width="100dp" android:height="100dp" android:viewportWidth="704" android:viewportHeight="704" android:autoMirrored="false">'
+    '<group android:scaleX="5.6" android:scaleY="5.6" android:translateX="49.6" android:translateY="32.8">' + d3 + '</group></vector>\n')
+open(P_RES + 'splash_plane_avd.xml', 'w').write(
+    '<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">'
+    '<aapt:attr name="android:drawable"><vector android:name="splash" android:width="320dp" android:height="320dp" android:viewportWidth="320" android:viewportHeight="320" android:alpha="1">'
+    '<group android:name="discG" android:pivotX="160" android:pivotY="160" android:scaleX="1" android:scaleY="1">'
+    '<path android:pathData="M 160 60 C 215.23 60 260 104.77 260 160 C 260 215.23 215.23 260 160 260 C 104.77 260 60 215.23 60 160 C 60 104.77 104.77 60 160 60 Z" android:fillColor="#2A1A78"/>'
+    '<group android:scaleX="1.5" android:scaleY="1.5" android:translateX="79" android:translateY="73">' + d3 + '</group></group></vector></aapt:attr>'
+    '<target android:name="splash"><aapt:attr name="android:animation"><objectAnimator android:propertyName="alpha" android:startOffset="100" android:duration="150" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in"/></aapt:attr></target>'
+    '<target android:name="discG"><aapt:attr name="android:animation"><set>'
+    '<objectAnimator android:propertyName="scaleX" android:startOffset="100" android:duration="300" android:valueFrom="0.5" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:anim/overshoot_interpolator"/>'
+    '<objectAnimator android:propertyName="scaleY" android:startOffset="100" android:duration="300" android:valueFrom="0.5" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:anim/overshoot_interpolator"/>'
+    '</set></aapt:attr></target></animated-vector>\n')
 
 # our authorship in the app, no calls home to the original author's servers
 SRC = glob.glob(P + 'src/main/java/**/*.java', recursive=True) + glob.glob(P + 'src/main/java/**/*.kt', recursive=True)
@@ -165,9 +214,9 @@ after(j + 'org/telegram/ui/Components/ChatAvatarContainer.java', r'private void 
 # our own mark instead of the original plane: splash, welcome screen, settings header
 art = P + 'src/main/res/values/nm_brand_art.xml'
 t = open(art, encoding='utf-8').read()
-t = re.sub(r'(<string name="nm_brand_plane_body_path"[^>]*>)[^<]*', r'\1M0 0H70V190H180V260H0Z', t)
-t = re.sub(r'(<string name="nm_brand_plane_wing_path"[^>]*>)[^<]*', r'\1M120 0H170V50H120Z', t)
+t = re.sub(r'(<string name="nm_brand_plane_body_path"[^>]*>)[^<]*', r'\1M52 0L0 20L23 28L24 54Z', t)
+t = re.sub(r'(<string name="nm_brand_plane_wing_path"[^>]*>)[^<]*', r'\1M52 0L23 28L24 54Z', t)
 open(art, 'w', encoding='utf-8').write(t)
-sub(j + 'org/telegram/ui/IntroActivity.java', 'paint.setColor(ThemeColors.TELEGRAM_COLOR);', 'paint.setColor(0xFF4A35D9);')
+sub(j + 'org/telegram/ui/IntroActivity.java', 'paint.setColor(ThemeColors.TELEGRAM_COLOR);', 'paint.setColor(0xFF2A1A78);')
 
 print('patched')
