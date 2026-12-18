@@ -219,4 +219,11 @@ t = re.sub(r'(<string name="nm_brand_plane_wing_path"[^>]*>)[^<]*', r'\1M52 0L23
 open(art, 'w', encoding='utf-8').write(t)
 sub(j + 'org/telegram/ui/IntroActivity.java', 'paint.setColor(ThemeColors.TELEGRAM_COLOR);', 'paint.setColor(0xFF2A1A78);')
 
+# design: palette hook, rounder shapes, bolder tab pill
+after(j + 'org/telegram/ui/ActionBar/Theme.java', r'public static int getColor\(int key, boolean\[\] isDefault, boolean ignoreAnimation\) \{',
+      '\n        Integer sintro = com.sintrogram.messenger.SintroColors.color(key);\n        if (sintro != null) {\n            return sintro;\n        }')
+after(j + 'org/telegram/ui/LaunchActivity.java', r'protected void onCreate\(Bundle savedInstanceState\) \{', '\n        com.sintrogram.messenger.SintroColors.shape();')
+sub(j + 'org/telegram/ui/Components/glass/GlassTabView.java', 'Theme.multAlpha(colorSelected, 0.09f * alpha)', 'Theme.multAlpha(colorSelected, com.sintrogram.messenger.SintroColors.tabAlpha(0.09f) * alpha)')
+sub(j + 'org/telegram/ui/MainTabsLayout.java', 'Theme.multAlpha(Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider), 0.09f)', 'Theme.multAlpha(Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider), com.sintrogram.messenger.SintroColors.tabAlpha(0.09f))', count=2)
+
 print('patched')

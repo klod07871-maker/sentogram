@@ -15,7 +15,7 @@ public final class SintroTools {
             ".ru ghbdtn → привет\n.en руддщ → hello\n.mock .rev .upper .lower — стили текста\n"
             + ".clap .space .wave .heart — украшения\n.spoiler — прячет буквы точками\n"
             + ".time .date — время и дата\n.coin .roll 100 .8ball вопрос — случайности\n"
-            + ".len текст — сколько символов\n.shrug .table .untable .lenny .fight";
+            + ".len текст — сколько символов\n.t имя — вставить сохранённый шаблон\n.shrug .table .untable .lenny .fight";
 
     private SintroTools() {
     }
@@ -40,6 +40,10 @@ public final class SintroTools {
                 return (arg + " ( ͡° ͜ʖ ͡°)").trim();
             case ".fight":
                 return (arg + " (ง'̀-'́)ง").trim();
+            case ".t": {
+                String saved = SintroTemplates.get(arg);
+                return saved != null ? saved : input;
+            }
             case ".time":
                 return new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
             case ".date":

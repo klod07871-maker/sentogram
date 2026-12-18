@@ -14,7 +14,7 @@ import app.nimarkogram.messenger.preferences.BasePreferencesActivity;
 public class SintroPreferencesActivity extends BasePreferencesActivity {
     private static final int ID_TYPING = 9101, ID_READ = 9102, ID_OFFLINE = 9103, ID_STORIES = 9104;
     private static final int ID_KEEP = 9111, ID_DELETED = 9112, ID_EDITS = 9113, ID_CLEAR = 9114;
-    private static final int ID_COMMANDS = 9121, ID_HELP = 9122, ID_ADMIN = 9131;
+    private static final int ID_COMMANDS = 9121, ID_HELP = 9122, ID_ADMIN = 9131, ID_DESIGN = 9105, ID_TPL_ADD = 9141, ID_TPL_LIST = 9142;
 
     @Override
     public String getTitle() {
@@ -27,6 +27,10 @@ public class SintroPreferencesActivity extends BasePreferencesActivity {
 
     @Override
     public void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        items.add(UItem.asHeader("Оформление"));
+        items.add(check(ID_DESIGN, "Тёмный фиолет Lumigram", SintroConfig.DESIGN));
+        items.add(UItem.asShadow("Фиолетовая палитра и яркие пузыри. После переключения перезапусти приложение."));
+
         items.add(UItem.asHeader("Режим призрака"));
         items.add(check(ID_TYPING, "Не показывать «печатает…»", SintroConfig.GHOST_TYPING));
         items.add(check(ID_READ, "Не помечать сообщения прочитанными", SintroConfig.GHOST_READ));
@@ -44,6 +48,8 @@ public class SintroPreferencesActivity extends BasePreferencesActivity {
         items.add(UItem.asHeader("Текстовые команды"));
         items.add(check(ID_COMMANDS, "Команды вида .ru, .mock, .roll", SintroConfig.COMMANDS));
         items.add(UItem.asButton(ID_HELP, "Список команд"));
+        items.add(UItem.asButton(ID_TPL_ADD, "Добавить шаблон"));
+        items.add(UItem.asButton(ID_TPL_LIST, "Мои шаблоны"));
         items.add(UItem.asShadow(null));
         if (isAuthor()) {
             items.add(UItem.asButton(ID_ADMIN, "Админ-панель"));
@@ -86,6 +92,12 @@ public class SintroPreferencesActivity extends BasePreferencesActivity {
             case ID_COMMANDS: toggle(SintroConfig.COMMANDS); break;
             case ID_DELETED: show("Удалённые сообщения", SintroDeleted.text()); break;
             case ID_EDITS: show("История правок", SintroEdits.text()); break;
+            case ID_DESIGN:
+                toggle(SintroConfig.DESIGN);
+                SintroColors.reset();
+                break;
+            case ID_TPL_ADD: addTemplate(); break;
+            case ID_TPL_LIST: listTemplates(); break;
             case ID_ADMIN: presentFragment(new SintroAdminActivity()); break;
             case ID_HELP: show("Команды", SintroTools.HELP); break;
             case ID_CLEAR: {
@@ -102,5 +114,56 @@ public class SintroPreferencesActivity extends BasePreferencesActivity {
             }
             default: break;
         }
+    }
+
+    private void addTemplate() {
+        if (getParentActivity() == null) return;
+        android.widget.EditText name = new android.widget.EditText(getParentActivity());
+        name.setHint("Имя, например hi");
+        android.widget.EditText text = new android.widget.EditText(getParentActivity());
+        text.setHint("Текст шаблона");
+        for (android.widget.EditText f : new android.widget.EditText[]{name, text}) {
+            f.setTextColor(getThemedColor(org.telegram.ui.ActionBar.Theme.key_dialogTextBlack));
+            f.setHintTextColor(getThemedColor(org.telegram.ui.ActionBar.Theme.key_dialogTextHint));
+        }
+        android.widget.LinearLayout box = new android.widget.LinearLayout(getParentActivity());
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = org.telegram.messenger.AndroidUtilities.dp(22);
+        box.setPadding(pad, 0, pad, 0);
+        box.addView(name);
+        box.addView(text);
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle("Новый шаблон");
+        builder.setView(box);
+        builder.setPositiveButton("Сохранить", (d, w) -> {
+            String n = name.getText().toString().trim().replace(" ", "");
+            String t = text.getText().toString();
+            if (!n.isEmpty() && !t.trim().isEmpty()) {
+                SintroTemplates.put(n, t);
+                show("Шаблон сохранён", "Теперь в любом чате пиши  .t " + n);
+            }
+        });
+        builder.setNegativeButton("Отмена", null);
+        showDialog(builder.create());
+    }
+
+    private void listTemplates() {
+        ArrayList<String> names = SintroTemplates.names();
+        if (names.isEmpty()) {
+            show("Шаблоны", "Пока пусто. Нажми «Добавить шаблон».");
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (String n : names) {
+            sb.append(".t ").append(n).append(" → ").append(SintroTemplates.get(n)).append("\n\n");
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle("Мои шаблоны");
+        builder.setMessage(sb.toString().trim());
+        builder.setPositiveButton("OK", null);
+        builder.setNegativeButton("Удалить все", (d, w) -> {
+            for (String n : SintroTemplates.names()) SintroTemplates.remove(n);
+        });
+        showDialog(builder.create());
     }
 }

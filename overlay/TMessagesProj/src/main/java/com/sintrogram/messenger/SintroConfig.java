@@ -13,6 +13,7 @@ public final class SintroConfig {
     public static final String GHOST_STORIES = "ghostStories";
     public static final String COMMANDS = "textCommands";
     public static final String DELETED = "keepDeleted";
+    public static final String DESIGN = "design";
 
     private static SharedPreferences prefs;
 
@@ -27,7 +28,7 @@ public final class SintroConfig {
     }
 
     public static boolean get(String key) {
-        boolean def = COMMANDS.equals(key) || DELETED.equals(key);
+        boolean def = COMMANDS.equals(key) || DELETED.equals(key) || DESIGN.equals(key);
         SharedPreferences p = prefs();
         return p == null ? def : p.getBoolean(key, def);
     }
