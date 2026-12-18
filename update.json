@@ -1,9 +1,9 @@
 {
  "version": "13.4.6",
- "versionCode": 100025,
- "url": "https://github.com/klod07871-maker/sentogram/releases/download/n13-25/Lumigram-13.4.6-arm64-armv7.apk",
- "size": 157963841,
- "sha256": "b24d9230a9ddf25c07007503bdd8734fdacb713dd309d90f5085ec3819744820",
- "date": 1797585609404,
- "changelog": "Dark violet design, rounder shapes, templates (.t) and design toggle"
+ "versionCode": 100027,
+ "url": "https://github.com/klod07871-maker/sentogram/releases/download/n13-27/Lumigram-13.4.6-arm64-armv7.apk",
+ "size": 157966818,
+ "sha256": "43a106189adc97ee473b0b05994b150c851570e89a0649f650d100601cde9719",
+ "date": 1797591134537,
+ "changelog": "Admin: decorative Lumigram collection (always marked VISUAL)"
 }
