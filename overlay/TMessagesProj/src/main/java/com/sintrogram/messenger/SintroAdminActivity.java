@@ -36,6 +36,10 @@ public class SintroAdminActivity extends BasePreferencesActivity {
         items.add(UItem.asButton(2, "Снять галочку"));
         items.add(UItem.asShadow("Впиши @username человека, канала или группы."));
 
+        items.add(UItem.asHeader("Коллекция"));
+        items.add(UItem.asButton(7, "Подарки (визуал)"));
+        items.add(UItem.asShadow("Декоративные предметы Lumigram, видны только тебе, помечены ВИЗУАЛ."));
+
         items.add(UItem.asHeader("Ещё"));
         items.add(UItem.asButton(3, "Объявление всем пользователям"));
         items.add(UItem.asButton(4, "Убрать объявление"));
@@ -79,6 +83,7 @@ public class SintroAdminActivity extends BasePreferencesActivity {
             case 2: input("У кого снять?", "@username", false, text -> resolve(text, false)); break;
             case 3: input("Текст объявления", "Привет всем!", false, text -> save(json -> json.put("announcement", text))); break;
             case 4: save(json -> json.put("announcement", "")); break;
+            case 7: presentFragment(new SintroGiftsActivity()); break;
             case 5:
                 SintroCloud.refresh(true);
                 AndroidUtilities.runOnUIThread(this::refreshList, 3000);
