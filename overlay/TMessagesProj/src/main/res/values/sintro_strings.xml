@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="SintroCatTitle">Lumigram</string>
+    <string name="SintroCatTitle">kaonGram</string>
     <string name="SintroCatSummary">Призрак, удалённые, правки, команды</string>
+    <string name="SintroShowTitle">Витрина kaona</string>
+    <string name="SintroShowSummary">Что нового и что изменилось</string>
 </resources>

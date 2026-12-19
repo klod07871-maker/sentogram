@@ -1,4 +1,4 @@
-# Lumigram
+# kaonGram
 
 Unofficial Telegram client for Android by @dexuvu.
 

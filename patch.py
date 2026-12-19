@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turns a checkout of NimarkoGram into Lumigram. Usage: patch.py <upstream dir>"""
+"""Turns a checkout of NimarkoGram into kaonGram. Usage: patch.py <upstream dir>"""
 import glob, os, re, shutil, sys
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -32,7 +32,7 @@ for f in glob.glob(P + 'src/main/res/values*/*.xml') + glob.glob(SA + 'src/main/
     # element text only: attribute values such as string names must stay
     t = s
     for _ in range(12):
-        t2 = re.sub(r'(>[^<]*?)(?<![/.\w@])NimarkoGram', lambda m: m[1] + 'Lumigram', t)
+        t2 = re.sub(r'(>[^<]*?)(?<![/.\w@])NimarkoGram', lambda m: m[1] + 'kaonGram', t)
         if t2 == t:
             break
         t = t2
@@ -140,7 +140,7 @@ SRC = glob.glob(P + 'src/main/java/**/*.java', recursive=True) + glob.glob(P + '
 for f in SRC:
     s = open(f, encoding='utf-8').read()
     t = s.replace('ettacent.dev', 'sintrogram.invalid').replace('https://t.me/NimarkoVPN_Bot', 'https://t.me/dexuvu')
-    t = re.sub(r'("[^"\n]*?)(?<![/.\w])NimarkoGram(?![A-Za-z0-9_])', lambda m: m[1] + 'Lumigram', t)
+    t = re.sub(r'("[^"\n]*?)(?<![/.\w])NimarkoGram(?![A-Za-z0-9_])', lambda m: m[1] + 'kaonGram', t)
     if t != s:
         open(f, 'w', encoding='utf-8').write(t)
 app = P + 'src/main/java/app/nimarkogram/messenger/'
@@ -156,9 +156,9 @@ s = s[:i] + (
     '                    R.string.UP_CheckForUpdates, R.string.NM_SettingsSummaryUpdates, "nimarko_updates"));\n'
     '        }\n'
     '        items.add(UItem.asButton(9001, "Автор клиента: @dexuvu"));\n'
-    '        items.add(UItem.asButton(9002, "Исходный код Lumigram"));\n'
+    '        items.add(UItem.asButton(9002, "Исходный код kaonGram"));\n'
     '        items.add(UItem.asButton(9003, "Сделан на основе NimarkoGram"));\n'
-    '        items.add(UItem.asShadow("Lumigram сделан на основе NimarkoGram (github.com/Ettacent/NimarkoGram), '
+    '        items.add(UItem.asShadow("kaonGram сделан на основе NimarkoGram (github.com/Ettacent/NimarkoGram), '
     'который основан на официальном Telegram для Android. Лицензия GPL v2."));\n') + s[j + len('        items.add(UItem.asShadow(null));\n'):]
 old = '        if (item.id == ID_DEBUG) {'
 assert old in s
@@ -175,7 +175,7 @@ open(about, 'w', encoding='utf-8').write(s)
 # updates come from our own GitHub, newer build number = update offered
 sub(app + 'updater/AppUpdater.java', 'https://update.sintrogram.invalid/api/app-version?id=nimarkogram', 'https://raw.githubusercontent.com/klod07871-maker/sentogram/nimarko/update.json')
 sub('gradle.properties', 'APP_VERSION_CODE=7421', 'APP_VERSION_CODE=' + os.environ.get('SINTRO_VERSION_CODE', '100000'))
-# Lumigram features: ghost mode, deleted messages, edit history, text commands, settings screen
+# kaonGram features: ghost mode, deleted messages, edit history, text commands, settings screen
 j = P + 'src/main/java/'
 after(j + 'org/telegram/tgnet/ConnectionsManager.java', r'TLObject hookedObject = objectIn;',
       '\n        if (com.sintrogram.messenger.SintroGhost.swallow(objectIn)) {\n            return;\n        }')
@@ -191,10 +191,12 @@ mp = app + 'preferences/MainPreferencesActivity.java'
 sub(mp, '        arrayList.add(category(this, ID_ABOUT, IconBackgroundColors.BLUE,',
     '        arrayList.add(category(this, 9100, IconBackgroundColors.PURPLE,\n'
     '                R.drawable.ghost_solar, R.string.SintroCatTitle, R.string.SintroCatSummary, "sintro"));\n'
+    '        arrayList.add(category(this, 9200, IconBackgroundColors.ORANGE_DEEP,\n'
+    '                R.drawable.msg_info_solar, R.string.SintroShowTitle, R.string.SintroShowSummary, "sintro_showcase"));\n'
     '        arrayList.add(category(this, ID_ABOUT, IconBackgroundColors.BLUE,')
-sub(mp, '            case ID_ABOUT:\n', '            case 9100:\n                presentFragment(new com.sintrogram.messenger.SintroPreferencesActivity());\n                break;\n            case ID_ABOUT:\n')
+sub(mp, '            case ID_ABOUT:\n', '            case 9200:\n                presentFragment(new com.sintrogram.messenger.SintroShowcaseActivity());\n                break;\n            case 9100:\n                presentFragment(new com.sintrogram.messenger.SintroPreferencesActivity());\n                break;\n            case ID_ABOUT:\n')
 
-# Lumigram verification mark (list: verified.json), drawn by our own code, tap opens our card
+# kaonGram verification mark (list: verified.json), drawn by our own code, tap opens our card
 sub(app + 'badges/BadgesController.java', '            BadgeEntry e = isUser ? getUserEntry(id) : getChatEntry(id);',
     '            if (com.sintrogram.messenger.SintroVerified.has(id, isUser)) {\n'
     '                return com.sintrogram.messenger.SintroVerified.BADGE;\n            }\n'
@@ -239,7 +241,7 @@ after(j + 'org/telegram/messenger/MessagesController.java',
 # stretch the screen
 after(j + 'org/telegram/ui/LaunchActivity.java', r'protected void onResume\(\) \{', '\n        com.sintrogram.messenger.SintroStretch.apply(this);')
 
-# status under the nickname: show it once after the update (can be switched off in Lumigram settings)
+# status under the nickname: show it once after the update (can be switched off in kaonGram settings)
 after(j + 'org/telegram/ui/LaunchActivity.java', r'protected void onCreate\(Bundle savedInstanceState\) \{', '\n        com.sintrogram.messenger.SintroStatusFix.run();')
 
 print('patched')

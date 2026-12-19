@@ -10,15 +10,15 @@ import java.util.ArrayList;
 
 import app.nimarkogram.messenger.preferences.BasePreferencesActivity;
 
-/** Lumigram settings: ghost mode, deleted messages, edit history, text commands. */
+/** kaonGram settings: ghost mode, deleted messages, edit history, text commands. */
 public class SintroPreferencesActivity extends BasePreferencesActivity {
     private static final int ID_TYPING = 9101, ID_READ = 9102, ID_OFFLINE = 9103, ID_STORIES = 9104;
     private static final int ID_KEEP = 9111, ID_DELETED = 9112, ID_EDITS = 9113, ID_CLEAR = 9114;
-    private static final int ID_COMMANDS = 9121, ID_HELP = 9122, ID_ADMIN = 9131, ID_DESIGN = 9105, ID_TPL_ADD = 9141, ID_TPL_LIST = 9142, ID_AUTO = 9151, ID_AUTO_TEXT = 9152, ID_STRETCH = 9106, ID_STATUS = 9107, ID_CENTER = 9108;
+    private static final int ID_COMMANDS = 9121, ID_HELP = 9122, ID_ADMIN = 9131, ID_DESIGN = 9105, ID_TPL_ADD = 9141, ID_TPL_LIST = 9142, ID_AUTO = 9151, ID_AUTO_TEXT = 9152, ID_STRETCH = 9106, ID_STATUS = 9107, ID_CENTER = 9108, ID_LOCKS = 9161;
 
     @Override
     public String getTitle() {
-        return "Lumigram";
+        return "kaonGram";
     }
 
     private static UItem check(int id, String text, String key) {
@@ -28,7 +28,7 @@ public class SintroPreferencesActivity extends BasePreferencesActivity {
     @Override
     public void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asHeader("Оформление"));
-        items.add(check(ID_DESIGN, "Тёмный фиолет Lumigram", SintroConfig.DESIGN));
+        items.add(check(ID_DESIGN, "Тёмный фиолет kaonGram", SintroConfig.DESIGN));
         items.add(UItem.asButton(ID_STRETCH, "Растянуть экран", SintroStretch.NAMES[SintroStretch.current()]));
         items.add(UItem.asCheck(ID_STATUS, "Статус под ником в шапке чата")
                 .setChecked(!app.nimarkogram.messenger.AppConfig.hideActionBarStatus));
@@ -49,6 +49,10 @@ public class SintroPreferencesActivity extends BasePreferencesActivity {
         items.add(UItem.asButton(ID_EDITS, "История правок"));
         items.add(UItem.asButton(ID_CLEAR, "Очистить журналы"));
         items.add(UItem.asShadow("Хранится только на этом телефоне. Секретные чаты и самоуничтожающиеся сообщения не сохраняются."));
+
+        items.add(UItem.asHeader("Замок на чаты"));
+        items.add(UItem.asButton(ID_LOCKS, "Защищённые чаты (пароль, отпечаток)"));
+        items.add(UItem.asShadow("Откроется «Конфиденциальность»: там пункт «Защищённые чаты». Выбери чаты и способ защиты: пароль или отпечаток."));
 
         items.add(UItem.asHeader("Автоответчик"));
         items.add(check(ID_AUTO, "Отвечать автоматически", SintroConfig.AUTO));
@@ -137,6 +141,7 @@ public class SintroPreferencesActivity extends BasePreferencesActivity {
                 app.nimarkogram.messenger.AppConfig.toggleCenterChatTitle();
                 rebuildHeaders();
                 break;
+            case ID_LOCKS: presentFragment(new app.nimarkogram.messenger.preferences.PrivacyPreferencesActivity()); break;
             case ID_AUTO: toggle(SintroConfig.AUTO); break;
             case ID_AUTO_TEXT: autoText(); break;
             case ID_TPL_ADD: addTemplate(); break;

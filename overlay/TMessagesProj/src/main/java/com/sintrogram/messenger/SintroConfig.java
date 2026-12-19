@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 
 import org.telegram.messenger.ApplicationLoader;
 
-/** Lumigram's own settings. */
+/** kaonGram's own settings. */
 public final class SintroConfig {
     public static final String GHOST_TYPING = "ghostTyping";
     public static final String GHOST_READ = "ghostRead";

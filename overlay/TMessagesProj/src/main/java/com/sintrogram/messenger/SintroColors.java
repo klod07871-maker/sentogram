@@ -4,7 +4,7 @@ import android.util.SparseIntArray;
 
 import org.telegram.ui.ActionBar.Theme;
 
-/** Lumigram design: violet palette with gradient bubbles, for both light and dark themes. */
+/** kaonGram design: violet palette with gradient bubbles, for both light and dark themes. */
 public final class SintroColors {
     // getColor is called on every frame, so the switch is read once per start and on change
     private static Boolean enabled;

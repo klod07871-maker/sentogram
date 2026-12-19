@@ -65,6 +65,13 @@ public final class SintroCloud {
         return result;
     }
 
+    /** Entries of the showcase: [{"d": date, "t": text}], newest first. */
+    public static JSONArray showcase() {
+        refresh(false);
+        JSONArray array = data().optJSONArray("showcase");
+        return array != null ? array : new JSONArray();
+    }
+
     public static boolean isVerified(long id, boolean isUser) {
         refresh(false);
         JSONArray array = data().optJSONArray(isUser ? "users" : "chats");
@@ -124,7 +131,7 @@ public final class SintroCloud {
         }
         SintroConfig.setString("seenAnnouncement", text);
         AlertDialog.Builder builder = new AlertDialog.Builder(fragment.getParentActivity());
-        builder.setTitle("Lumigram");
+        builder.setTitle("kaonGram");
         builder.setMessage(text);
         builder.setPositiveButton("OK", null);
         fragment.showDialog(builder.create());
@@ -148,7 +155,7 @@ public final class SintroCloud {
                 JSONObject json = new JSONObject(new String(Base64.decode(file.getString("content"), Base64.DEFAULT), StandardCharsets.UTF_8));
                 edit.apply(json);
                 JSONObject body = new JSONObject();
-                body.put("message", "Update verified list from Lumigram");
+                body.put("message", "Update verified list from kaonGram");
                 body.put("sha", file.getString("sha"));
                 body.put("content", Base64.encodeToString(json.toString(2).getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP));
                 HttpURLConnection put = open(token, "PUT");

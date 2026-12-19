@@ -20,7 +20,7 @@ import app.nimarkogram.messenger.api.dto.BadgeDTO;
 /** Accounts marked by the author. The list is verified.json in the project repository. */
 public final class SintroVerified {
     private static final String RAW = "https://raw.githubusercontent.com/klod07871-maker/sentogram/main/verified.json";
-    public static final BadgeDTO BADGE = new BadgeDTO(SintroBadge.ID, "Lumigram");
+    public static final BadgeDTO BADGE = new BadgeDTO(SintroBadge.ID, "kaonGram");
 
     private static volatile Set<Long> users = new HashSet<>();
     private static volatile Set<Long> chats = new HashSet<>();

@@ -38,7 +38,7 @@ public class SintroAdminActivity extends BasePreferencesActivity {
 
         items.add(UItem.asHeader("Коллекция"));
         items.add(UItem.asButton(7, "Подарки (визуал)"));
-        items.add(UItem.asShadow("Декоративные предметы Lumigram, видны только тебе, помечены ВИЗУАЛ."));
+        items.add(UItem.asShadow("Декоративные предметы kaonGram, видны только тебе, помечены ВИЗУАЛ."));
 
         items.add(UItem.asHeader("Ещё"));
         items.add(UItem.asButton(3, "Объявление всем пользователям"));

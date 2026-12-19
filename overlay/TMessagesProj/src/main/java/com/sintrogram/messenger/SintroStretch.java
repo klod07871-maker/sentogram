@@ -7,7 +7,7 @@ import android.view.ViewGroup;
 
 /**
  * "Stretch the screen": the app is laid out as on a narrower (or shorter) screen and the picture is then
- * stretched over the whole display, like a stretched photo. Only inside Lumigram.
+ * stretched over the whole display, like a stretched photo. Only inside kaonGram.
  */
 public final class SintroStretch {
     public static final String[] NAMES = {

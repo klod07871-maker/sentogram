@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import app.nimarkogram.messenger.preferences.BasePreferencesActivity;
 
 /**
- * Lumigram's own decorative collection. Nothing here is a Telegram gift or an NFT: the items are
+ * kaonGram's own decorative collection. Nothing here is a Telegram gift or an NFT: the items are
  * our own, they exist only on this phone and every line carries the VISUAL mark that cannot be switched off.
  */
 public class SintroGiftsActivity extends BasePreferencesActivity {
@@ -63,7 +63,7 @@ public class SintroGiftsActivity extends BasePreferencesActivity {
         for (int i = 0; i < all.length; i++) {
             items.add(UItem.asCheck(100 + category * 20 + i, all[i][1] + MARK).setChecked(have.contains(all[i][0])));
         }
-        items.add(UItem.asShadow("Отметь, что добавить в коллекцию. Это декоративная коллекция Lumigram: не подарки и не NFT Telegram, ничего не стоят, видны только тебе. Пометка «ВИЗУАЛ» стоит всегда."));
+        items.add(UItem.asShadow("Отметь, что добавить в коллекцию. Это декоративная коллекция kaonGram: не подарки и не NFT Telegram, ничего не стоят, видны только тебе. Пометка «ВИЗУАЛ» стоит всегда."));
         items.add(UItem.asHeader("Моя коллекция: " + have.size()));
         for (int c = 0; c < 3; c++) {
             for (String[] g : list(c)) {

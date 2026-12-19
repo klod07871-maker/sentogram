@@ -22,7 +22,7 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionBar.Theme;
 
-/** The Lumigram verification mark: a violet scalloped seal with a white check. */
+/** The kaonGram verification mark: a violet scalloped seal with a white check. */
 public final class SintroBadge {
     public static final long ID = -7777000001L;
 
@@ -121,12 +121,12 @@ public final class SintroBadge {
         };
         layout.addView(icon, new LinearLayout.LayoutParams(AndroidUtilities.dp(88), AndroidUtilities.dp(88)));
 
-        TextView title = text(context, name + " поддерживает Lumigram", 20, Theme.getColor(Theme.key_dialogTextBlack, resourcesProvider));
+        TextView title = text(context, name + " поддерживает kaonGram", 20, Theme.getColor(Theme.key_dialogTextBlack, resourcesProvider));
         title.setTypeface(AndroidUtilities.bold());
         layout.addView(title, row(16));
 
-        layout.addView(text(context, "Галочка Lumigram: этот аккаунт отмечен автором клиента @dexuvu за поддержку проекта.\n\n"
-                + "Видна только в Lumigram. Это не верификация Telegram.", 15,
+        layout.addView(text(context, "Галочка kaonGram: этот аккаунт отмечен автором клиента @dexuvu за поддержку проекта.\n\n"
+                + "Видна только в kaonGram. Это не верификация Telegram.", 15,
                 Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourcesProvider)), row(10));
 
         TextView button = text(context, "Понятно", 15, 0xffffffff);
