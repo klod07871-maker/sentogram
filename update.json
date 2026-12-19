@@ -1,9 +1,9 @@
 {
  "version": "13.4.6",
- "versionCode": 100033,
- "url": "https://github.com/klod07871-maker/sentogram/releases/download/n13-33/kaonGram-13.4.6-arm64-armv7.apk",
- "size": 158021196,
- "sha256": "5f3ef6d80f05a4a07ae0a1a972658420d415ddf921f1db831c8ad71f65804615",
- "date": 1797691943133,
- "changelog": "Showcase icon in chats header"
+ "versionCode": 100034,
+ "url": "https://github.com/klod07871-maker/sentogram/releases/download/n13-34/kaonGram-13.4.6-arm64-armv7.apk",
+ "size": 158023167,
+ "sha256": "71ab566c1dd71f210b1a7f26ad4d8d500a812b36984685b535ad4eb6ccbab065",
+ "date": 1797696025957,
+ "changelog": "Showcase as a channel-style news feed"
 }
