@@ -196,6 +196,15 @@ sub(mp, '        arrayList.add(category(this, ID_ABOUT, IconBackgroundColors.BLU
     '        arrayList.add(category(this, ID_ABOUT, IconBackgroundColors.BLUE,')
 sub(mp, '            case ID_ABOUT:\n', '            case 9200:\n                presentFragment(new com.sintrogram.messenger.SintroShowcaseActivity());\n                break;\n            case 9100:\n                presentFragment(new com.sintrogram.messenger.SintroPreferencesActivity());\n                break;\n            case ID_ABOUT:\n')
 
+dlg = j + 'org/telegram/ui/DialogsActivity.java'
+sub(dlg, '        searchItem = menu.addItem(0, R.drawable.outline_header_search).setIsSearchField(true, false);',
+    '        if (initialDialogsType == DIALOGS_TYPE_DEFAULT) {\n'
+    '            ActionBarMenuItem showcaseItem = menu.addItem(9200, R.drawable.sintro_showcase);\n'
+    '            showcaseItem.setContentDescription("Витрина kaona");\n'
+    '            showcaseItem.setOnClickListener(v -> presentFragment(new com.sintrogram.messenger.SintroShowcaseActivity()));\n'
+    '        }\n'
+    '        searchItem = menu.addItem(0, R.drawable.outline_header_search).setIsSearchField(true, false);')
+
 # kaonGram verification mark (list: verified.json), drawn by our own code, tap opens our card
 sub(app + 'badges/BadgesController.java', '            BadgeEntry e = isUser ? getUserEntry(id) : getChatEntry(id);',
     '            if (com.sintrogram.messenger.SintroVerified.has(id, isUser)) {\n'
