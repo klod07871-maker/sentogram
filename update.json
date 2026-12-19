@@ -1,9 +1,9 @@
 {
  "version": "13.4.6",
- "versionCode": 100032,
- "url": "https://github.com/klod07871-maker/sentogram/releases/download/n13-32/kaonGram-13.4.6-arm64-armv7.apk",
- "size": 158019587,
- "sha256": "a6905b9a4b1bb4020f30f03ab5daba529f232e005654aae0738840c3a2d0abd4",
- "date": 1797668712381,
- "changelog": "Rename to kaonGram, add Showcase screen, lock shortcut"
+ "versionCode": 100033,
+ "url": "https://github.com/klod07871-maker/sentogram/releases/download/n13-33/kaonGram-13.4.6-arm64-armv7.apk",
+ "size": 158021196,
+ "sha256": "5f3ef6d80f05a4a07ae0a1a972658420d415ddf921f1db831c8ad71f65804615",
+ "date": 1797691943133,
+ "changelog": "Showcase icon in chats header"
 }
