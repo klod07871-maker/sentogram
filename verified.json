@@ -4,5 +4,27 @@
     7308887716
   ],
   "chats": [],
-  "announcement": "[RU] \nПривет! Мы планируем полностью обновить интерфейс Lumigram. В связи с этим приложение может работать нестабильно или возникать небольшие ошибки. Спасибо за понимание и хорошей пятницы! 💫\n[EN] \nHello! We’re planning a complete redesign of the Lumigram interface. During this process, the app may experience some minor issues or temporary instability. Thank you for your understanding, and have a great Friday! 💫"
+  "announcement": "[RU] \nПривет! Мы планируем полностью обновить интерфейс Lumigram. В связи с этим приложение может работать нестабильно или возникать небольшие ошибки. Спасибо за понимание и хорошей пятницы! 💫\n[EN] \nHello! We’re planning a complete redesign of the Lumigram interface. During this process, the app may experience some minor issues or temporary instability. Thank you for your understanding, and have a great Friday! 💫",
+  "showcase": [
+    {
+      "d": "19.12.2026",
+      "t": "Приложение теперь называется kaonGram."
+    },
+    {
+      "d": "19.12.2026",
+      "t": "Добавлена Витрина kaona: здесь видны все изменения, редактирует только автор."
+    },
+    {
+      "d": "19.12.2026",
+      "t": "Замок на чаты: пароль или отпечаток. Настройки kaonGram → Замок на чаты."
+    },
+    {
+      "d": "18.12.2026",
+      "t": "Растянуть экран, статус под ником в шапке чата, автоответчик, шаблоны."
+    },
+    {
+      "d": "17.12.2026",
+      "t": "Режим призрака, журнал удалённых и изменённых сообщений, тёмный фиолет."
+    }
+  ]
 }
