@@ -239,4 +239,7 @@ after(j + 'org/telegram/messenger/MessagesController.java',
 # stretch the screen
 after(j + 'org/telegram/ui/LaunchActivity.java', r'protected void onResume\(\) \{', '\n        com.sintrogram.messenger.SintroStretch.apply(this);')
 
+# status under the nickname: show it once after the update (can be switched off in Lumigram settings)
+after(j + 'org/telegram/ui/LaunchActivity.java', r'protected void onCreate\(Bundle savedInstanceState\) \{', '\n        com.sintrogram.messenger.SintroStatusFix.run();')
+
 print('patched')
