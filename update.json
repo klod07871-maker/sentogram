@@ -1,9 +1,9 @@
 {
  "version": "13.4.6",
- "versionCode": 100029,
- "url": "https://github.com/klod07871-maker/sentogram/releases/download/n13-29/Lumigram-13.4.6-arm64-armv7.apk",
- "size": 157968349,
- "sha256": "cdba6a64121340d28ab7c08bdb14eb9e194e788c0b51cc9e182ef43876d21055",
- "date": 1797626746358,
- "changelog": "Stretch: lay out narrower and stretch over the whole screen"
+ "versionCode": 100032,
+ "url": "https://github.com/klod07871-maker/sentogram/releases/download/n13-32/kaonGram-13.4.6-arm64-armv7.apk",
+ "size": 158019587,
+ "sha256": "a6905b9a4b1bb4020f30f03ab5daba529f232e005654aae0738840c3a2d0abd4",
+ "date": 1797668712381,
+ "changelog": "Rename to kaonGram, add Showcase screen, lock shortcut"
 }
